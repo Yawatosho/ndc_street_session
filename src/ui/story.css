@@ -31,7 +31,7 @@
 .story-actor.detective{left:28%;top:calc(var(--eye-line) + 15px);width:calc(var(--cast-width)*.86);--eye-offset:-16%}
 .story-actor.librarian{left:72%;width:calc(var(--cast-width)*.46);--eye-offset:-14%}
 .story-actor[src*="regular_"],.story-actor[src*="librarian_cool"]{width:var(--cast-width);--eye-offset:-10%}
-.story-actor.detective[src*="regular_"]{--eye-offset:-12%}
+.story-actor.detective[src*="regular_"]{width:calc(var(--cast-width)*.93);--eye-offset:-12%}
 .story-actor.speaking{filter:drop-shadow(4px 3px 0 #faf1d5)}
 .story-line{position:absolute;z-index:3;bottom:11%;left:8%;width:84%;min-height:190px;text-align:left;padding:35px 135px 30px 45px;background:#fff9eb;border:5px solid #292329;box-shadow:12px 12px #292329;font:800 39px/1.55 var(--body)}
 .story-line>b{position:absolute;left:24px;top:-49px;background:var(--lime);padding:4px 26px;transform:rotate(-3deg);border:4px solid #282126;font-size:29px}
