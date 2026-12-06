@@ -85,13 +85,27 @@ export class AudioDirector {
     try { await request; } finally { this.pendingLoads.delete(path); }
   }
 
-  unlock() {
+  setPlaybackSession() {
+    try {
+      const session = globalThis.navigator?.audioSession;
+      const type = this.settings.muted ? 'auto' : 'playback';
+      if (session && session.type !== type) session.type = type;
+    } catch {} // This browser may not expose audio session categories.
+  }
+
+  unlock(gesture = false) {
+    if (gesture) this.setPlaybackSession();
     try {
       if (!this.context) this.init();
-      if (this.context.state !== 'running' && !this.resuming) {
-        this.resuming = this.context.resume().catch(() => {}).finally(() => { this.resuming = null; });
-      }
+      // A resume requested before activation can stay pending until a later tap.
+      if (this.context.state !== 'running') this.context.resume().catch(() => {});
     } catch {} // Music and gameplay still work without Web Audio.
+    if (gesture && this.bgm.paused && this.canPlayMusic()) this.bgm.play().catch(() => {});
+  }
+
+  canPlayMusic() {
+    return this.takeoverPhase !== 'freeze' && (!this.settings.muted || !this.bgm.loop) &&
+      (this.playing || this.previewing || this.inSettings || this.inSelection || this.inResult);
   }
 
   update(settings) {
@@ -108,6 +122,7 @@ export class AudioDirector {
     this.bgm.volume = this.routedMusic ? 1 : settings.bgmVolume * (this.storyLevel ?? 1) * (this.voice ? .55 : 1);
     this.bgm.muted = settings.muted;
     if (this.context) {
+      this.setPlaybackSession();
       const now = this.context.currentTime;
       this.master.gain.setTargetAtTime(settings.muted ? 0 : 1, now, .004);
       this.se.gain.setTargetAtTime(settings.seVolume, now, .008);
@@ -115,7 +130,7 @@ export class AudioDirector {
       if (!settings.seVolume || settings.muted) this.clear();
     }
     if ((settings.muted && this.bgm.loop) || this.takeoverPhase === 'freeze') { this.previewing = false; this.bgm.pause(); }
-    else if (this.playing || this.previewing || this.inSettings || this.inSelection || this.inResult) this.bgm.play().catch(() => {});
+    else if (this.canPlayMusic()) this.bgm.play().catch(() => {});
   }
 
   setSettingsOpen(open) {

@@ -13,7 +13,7 @@ import {TRACKS,trackById} from '../config/music.js?v=music-3';
 import {gearItem,readLoadout,saveLoadout} from '../config/gear.js';
 import {mountGearSelect} from './gear-select.js?v=music-2&logo=4';
 import {mountMusicSelect,vinylDisc} from './music-select.js?v=music-3&logo=4';
-import {AudioDirector} from '../effects/audio.js?v=settings-1&selection=1&music=3&start=voice-only-1&result=1&voice=ac05156d&menu-voice=1&verdict=voice-only-1&finish=1&takeover=3&takeover-voice=1&story=1&correct-voices=1&final-takeover=1&audio-pack=1';
+import {AudioDirector} from '../effects/audio.js?v=settings-1&selection=1&music=3&start=voice-only-1&result=1&voice=ac05156d&menu-voice=1&verdict=voice-only-1&finish=1&takeover=3&takeover-voice=1&story=1&correct-voices=1&final-takeover=1&audio-pack=1&touch-audio=1';
 import {carryRecord,mountRoundCall} from './round-call.js?v=story-calls-1';
 import {debugPreset,applyDebugPreset,isDebugShortcut,mountDebugPanel} from './debug.js?v=2&level-score=1&story-debug=2';
 
@@ -713,10 +713,16 @@ async function share(){
   try{if(navigator.share){await navigator.share({text});document.querySelector('#share-status').textContent='共有しました';}else{await navigator.clipboard.writeText(text);document.querySelector('#share-status').textContent='結果をコピーしました';}}catch(e){if(e.name==='AbortError')return;document.querySelector('#share-status').innerHTML=`<label>共有テキスト<textarea readonly>${escape(text)}</textarea></label>`;document.querySelector('#share-status textarea').select();}
 }
 function showError(error){setScreen('error');root.innerHTML=`${header()}<main class="records-card"><h1>SESSION ERROR</h1><p>${escape(error.message)}</p><p>ファイルをHTTPサーバーから開き直してください。</p><button data-action="title">TITLE</button></main>`;console.error(error);}
-// Capture the gesture before nested panels handle keyboard, swipe or click.
-for(const gesture of ['pointerdown','pointerup','keydown','click']){
-  root.addEventListener(gesture,()=>audio.unlock(),{capture:true,passive:true});
+// A touch press activates audio when released, while a mouse can start on press.
+function unlockAudio(event){
+  if(event.isTrusted)audio.unlock(true);
 }
+for(const gesture of ['pointerup','touchend','keydown','click']){
+  root.addEventListener(gesture,unlockAudio,{capture:true,passive:true});
+}
+root.addEventListener('pointerdown',event=>{
+  if(event.pointerType==='mouse')unlockAudio(event);
+},{capture:true,passive:true});
 root.addEventListener('click',e=>{
   const b=e.target.closest('button');
   if(!b){
