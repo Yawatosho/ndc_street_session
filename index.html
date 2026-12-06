@@ -27,18 +27,17 @@
   <title>NDC STREET SESSION — THE CLASSIFICATION QUIZ GAME</title>
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=2">
-  <link rel="stylesheet" href="./src/ui/styles.css?v=header-logo-1">
-  <link rel="stylesheet" href="./src/ui/arcade.css?v=quiz-9&pair-align=1&finish=3&hurry-position=1&story-calls=1&bool-mark=1">
-  <link rel="stylesheet" href="./src/ui/title.css?v=story-1">
-  <link rel="stylesheet" href="./src/ui/viewport.css?v=fixed-stage-1">
-  <link rel="stylesheet" href="./src/ui/gear.css?v=dialog-heading-1">
-  <link rel="stylesheet" href="./src/ui/music.css?v=fixed-stage-1">
-  <link rel="stylesheet" href="./src/ui/entrance.css?v=fixed-stage-1">
-  <link rel="stylesheet" href="./src/ui/takeover.css?v=5&level-score=1">
-  <link rel="stylesheet" href="./src/ui/result.css?v=fixed-stage-1">
-  <link rel="stylesheet" href="./src/ui/debug.css?v=story-debug-2">
-  <link rel="stylesheet" href="./src/ui/story.css?v=matched-portraits-3">
-  <link rel="stylesheet" href="./src/ui/records.css?v=fixed-stage-1">
+  <link rel="stylesheet" href="./src/ui/styles.css?v=421cd3c351822915">
+  <link rel="stylesheet" href="./src/ui/arcade.css?v=421cd3c351822915">
+  <link rel="stylesheet" href="./src/ui/title.css?v=421cd3c351822915">
+  <link rel="stylesheet" href="./src/ui/viewport.css?v=421cd3c351822915">
+  <link rel="stylesheet" href="./src/ui/gear.css?v=421cd3c351822915">
+  <link rel="stylesheet" href="./src/ui/music.css?v=421cd3c351822915">
+  <link rel="stylesheet" href="./src/ui/entrance.css?v=421cd3c351822915">
+  <link rel="stylesheet" href="./src/ui/takeover.css?v=421cd3c351822915">
+  <link rel="stylesheet" href="./src/ui/result.css?v=421cd3c351822915">
+  <link rel="stylesheet" href="./src/ui/story.css?v=421cd3c351822915">
+  <link rel="stylesheet" href="./src/ui/records.css?v=421cd3c351822915">
   <link rel="prefetch" as="image" href="./assets/backgrounds/forecourt.webp">
   <link rel="prefetch" as="image" href="./assets/characters/arcade-detective-normal.webp">
   <link rel="prefetch" as="image" href="./assets/characters/arcade-librarian-normal.webp?v=art-2">
@@ -52,6 +51,19 @@
     <p>端末を横向きにしてください</p>
   </aside>
   <noscript>このゲームを遊ぶにはJavaScriptを有効にしてください。</noscript>
-  <script type="module" src="./src/ui/app.js?v=difficulty-1&finish=3&hurry=1&takeover=5&debug=3&takeover-poses=1&freeze=900&level-score=1&takeover-voice=1&story=1&calls=1&records=1&art=2&stage-time=1&clear-art=1&demo-click=1&story-hud=1&story-result-voice=1&story-debug=2&credits=2&ga=1&how-to-play=2&data-credits=1&correct-voices=1&final-takeover=1&credits-hold=1&credits-advance=1&x-share=1&audio-pack=1&last-story-voice=1&mobile-story-cast=1&landscape-only=1&fixed-stage=1&touch-audio=1"></script>
+  <script type="module">
+    import("./src/ui/app.js?v=421cd3c351822915").catch(error => {
+      console.error(error);
+      const root = document.querySelector('#app');
+      const message = document.createElement('p');
+      message.className = 'loading';
+      message.textContent = 'ゲームを読み込めませんでした。 ';
+      const retry = document.createElement('button');
+      retry.textContent = '再読み込み';
+      retry.onclick = () => location.reload();
+      message.append(retry);
+      root.replaceWith(message);
+    });
+  </script>
 </body>
 </html>

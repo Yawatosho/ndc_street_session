@@ -69,3 +69,4 @@ button.fullscreen-button:hover { color: #a8c21a }
   color: var(--paper);
   padding: 10px 16px;
 }
+#app[data-paused], #app[data-paused] * { animation-play-state: paused !important }

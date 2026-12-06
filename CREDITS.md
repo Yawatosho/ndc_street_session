@@ -23,3 +23,24 @@ Japanese font: system Hiragino / Yu Gothic / Meiryo. No third-party Japanese fon
 Gear art: 14 original equipment illustrations created with OpenAI ImageGen, supplied as individual transparent WebP sprites in `assets/gear/`.
 
 The five selectable arcade tracks are the supplied recordings “Play It Smart”, “Good to Go”, “Click Clack Make It Snap”, “On a Roll”, and “Keep It Movin'”.
+
+<details><summary>Gear illustration prompts (OpenAI ImageGen)</summary>
+
+A single original collectible item for a stylish Japanese street-fashion hip-hop anime arcade inventory. Square isolated transparent PNG sprite of SUBJECT. Pure contemporary 2D cel-shaded fashion illustration, confident warm charcoal ink silhouette, three-tone matte colors, warm ivory with acid lime and tangerine accents. Strong graphic three-quarter pose. One unbranded object only, centered entirely within frame at 82% size. Identifiable at thumbnail size. Deliberately clean edges, no added border or background, floor, shadow, characters, frame, captions or logos.
+
+- `tablet` — a chunky electronic handheld tablet with lime corner bumpers and bright waveform on its screen
+- `notebook` — spiral-bound warm ivory memo notebook, orange elastic band and simple hand painted ink spiral
+- `compass` — an open antique brass pocket navigation compass with orange needle and sage lanyard
+- `newspaper` — folded broadsheet newspaper with orange masthead stripe, dark abstract columns, city skyline print
+- `lens` — large round detective magnifying glass with blue clear glass, orange wrapped handle, short lime cord
+- `tool` — a compact tangerine handled utilitarian multitool with short pliers and flat screwdriver, no knife
+- `tote` — a canvas grocery tote with two handles, offwhite cloth, lime bottom and fresh green leaves peeking out
+- `phones` — padded over-ear DJ headphones, charcoal cups with lime groove rings and orange headband lining
+- `dictionary` — an open small green pocket language dictionary in a V shape showing tiny abstract print columns and thumb index
+- `paperback` — a closed orange Japanese paperback with black cat cover illustration, cream pages and a slim ribbon bookmark
+- `watch` — a chunky digital wristwatch with lime LCD and orange strap looped behind
+- `sneaker` — one orange and charcoal unbranded low top hip-hop sneaker with chunky ivory sole and acid-lime heel tab
+- `cap` — a warm ivory baseball cap with tangerine brim and abstract charcoal lightning stitch on the crown
+- `sling` — a black rectangular technical crossbody shoulder bag with a wide looping strap and orange outer pocket
+
+</details>

@@ -1,6 +1,6 @@
-import {RULESET,scoreForCorrect,timeFactor} from '../config/rules.js?v=difficulty-1&level-score=1';
-import {cleanLoadout,gearItem} from '../config/gear.js';
-import {judge} from '../questions/generator.js?v=difficulty-1&takeover=1';
+import {RULESET,scoreForCorrect,timeFactor} from '../config/rules.js?v=421cd3c351822915';
+import {cleanLoadout,gearItem} from '../config/gear.js?v=421cd3c351822915';
+import {judge} from '../questions/generator.js?v=421cd3c351822915';
 export class Session {
   constructor(emit=()=>{},loadout=null) {
     this.loadout=cleanLoadout(loadout);
@@ -31,7 +31,10 @@ export class Session {
   }
   tick(now){
     if(this.state!=='answering')return this.remainingMs;
-    this.remainingMs=Math.max(0,this.remainingMs-Math.max(0,now-this.anchor));this.anchor=now;
+    // A frame timestamp can precede an input or orientation event in the same frame.
+    if(now<this.anchor)return this.remainingMs;
+    this.remainingMs=Math.max(0,this.remainingMs-(now-this.anchor));
+    this.anchor=now;
     if(this.remainingMs<=10000&&!this.low){this.low=true;this.emit('time_low',{});}else if(this.remainingMs>10000)this.low=false;
     if(this.remainingMs===0)this.finish(now);
     return this.remainingMs;

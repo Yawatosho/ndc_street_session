@@ -1,4 +1,4 @@
-import {RULESET} from '../config/rules.js?v=difficulty-1';
+import {RULESET} from '../config/rules.js?v=421cd3c351822915';
 
 function groupBy(items,keyOf){
   const groups=new Map();

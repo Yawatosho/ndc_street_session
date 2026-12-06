@@ -1,6 +1,6 @@
-import {ASSETS,voiceAsset} from '../config/assets.js?v=reactions-1&logo=2&takeover-poses=1&art=2&audio-pack=1';
-import {scenes} from '../config/story-lines.js';
-import {stages,LENGTH,TARGET,rank,unlocked,loadProgress,saveKey} from '../game/story.js?v=stage-time-1';
+import {ASSETS,voiceAsset} from '../config/assets.js?v=421cd3c351822915';
+import {scenes} from '../config/story-lines.js?v=421cd3c351822915';
+import {stages,LENGTH,TARGET,rank,unlocked,loadProgress,saveKey} from '../game/story.js?v=421cd3c351822915';
 
 const asset=path=>new URL('../../assets/'+path,import.meta.url).href;
 const actors={detective:'探偵さん',librarian:'司書さん'};
@@ -37,8 +37,9 @@ const resultVoices={
   D:'librarian_stage_fail',
 };
 
-export function createStory({root,storage,audio,setScreen,startGame,title,utilities}){
-  let progress=loadProgress(storage),index=0,line=0,scene=0,phase='',cleanup=()=>{},saved=true;
+export function createStory({clock,root,storage,audio,setScreen,startGame,title,utilities}){
+  const progress=loadProgress(storage);
+  let index=0,line=0,scene=0,phase='',cleanup=()=>{};
   function refreshProgress(){
     const stored=loadProgress(storage);
     progress.seen ||= stored.seen;
@@ -48,7 +49,7 @@ export function createStory({root,storage,audio,setScreen,startGame,title,utilit
   }
   function save(){
     refreshProgress();
-    try{storage.setItem(saveKey,JSON.stringify(progress));saved=true;}catch{saved=false;}
+    try{storage.setItem(saveKey,JSON.stringify(progress));return true;}catch{return false;}
   }
   function dispose(){cleanup();cleanup=()=>{};phase='';}
   function page(name,phaseName){
@@ -73,6 +74,7 @@ export function createStory({root,storage,audio,setScreen,startGame,title,utilit
     const ending=n===6,opening=n===0;
     audio.storyMusic(ending?'ending':opening||index===4?'setting':stages[index].track,ending?.8:.46,!ending);
     if(n===stages.length)audio.warmTakeover();
+    else if(!opening&&!ending)audio.warmCues('round_ready','session_start');
     root.innerHTML=`<div class="story-scenery ${ending?'ending-art':''}" style="background-image:url('${ending?endingArt:art.background}')"></div>
       ${bar(ending?'ENDING':opening?'OPENING':label(index)+'　/　'+stages[index].time)}
       <main class="story-scene"${scene===0?' data-outfit="regular"':''}><h1>${ending?'ONE MORE SESSION':opening?'イベント開催！':stages[index].name}</h1>
@@ -96,13 +98,20 @@ export function createStory({root,storage,audio,setScreen,startGame,title,utilit
       <img class="story-actor detective speaking" src="${asset('story/detective_street_cool.webp')}" alt="ストリート衣装の探偵さん">
       <img class="story-actor librarian speaking" src="${poses.librarian.happy}" alt="ストリート衣装の司書さん">
       <img class="outfit-logo" src="${ASSETS.titleLogo}" alt="NDC STREET SESSION"></div>`;
-    const timer=setTimeout(()=>demo(1),950);cleanup=()=>clearTimeout(timer);
+    cleanup=clock.after(()=>demo(1),950);
   }
-  function result(session,{debug=false}={}){
-    index=session.index;const score=session.correctCount,clear=score>=TARGET,grade=rank(score);
+  function complete({index,correctCount:score},{debug=false}={}){
+    let saved=false;
     if(!debug){
-      progress.best[index]=Math.max(progress.best[index]??0,score);save();
+      progress.best[index]=Math.max(progress.best[index]??0,score);
+      saved=save();
     }
+    return {index,score,debug,saved};
+  }
+  function result(completed){
+    const {score,debug,saved}=completed;
+    index=completed.index;
+    const clear=score>=TARGET,grade=rank(score);
     page('story-result','result');audio.storyMusic('result');audio.event(score===10?'new_record':'session_end');
     audio.storyLine(voiceAsset(resultVoices[grade]));
     root.dataset.rank=grade;
@@ -121,8 +130,7 @@ export function createStory({root,storage,audio,setScreen,startGame,title,utilit
   function fadeInto(next,cls,ms){
     phase='transition';
     root.classList.add(cls);
-    const timer=setTimeout(next,document.documentElement.dataset.motion==='reduced'?0:ms);
-    cleanup=()=>clearTimeout(timer);
+    cleanup=clock.after(next,document.documentElement.dataset.motion==='reduced'?0:ms);
   }
   function enterEnding(){audio.fadeStoryMusic();fadeInto(()=>demo(6),'story-fade-out',540);}
   function credits(){
@@ -131,10 +139,10 @@ export function createStory({root,storage,audio,setScreen,startGame,title,utilit
     root.insertAdjacentHTML('beforeend',`<div class="story-roll"><div>${creditItems.map(([name,...lines])=>`<section><h2>${name}</h2>${lines.length?`<p>${lines.join('<br>')}</p>`:''}</section>`).join('')}</div></div><div class="story-transport">${btn('finish','SKIP »')}</div>`);
     const roll=root.querySelector('.story-roll>div');
     const transport=root.querySelector('[data-story=finish]');
-    const since=performance.now();
+    const since=clock.time();
     let frame;
-    function animate(now){
-      const elapsed=Math.max(0,now-since)/1000;
+    function animate(){
+      const elapsed=Math.max(0,clock.time()-since)/1000;
       const fraction=Math.min(1,elapsed/creditsDuration);
       if(fraction===1){
         phase='credits-complete';
@@ -158,12 +166,12 @@ export function createStory({root,storage,audio,setScreen,startGame,title,utilit
       frame=requestAnimationFrame(animate);
     }
     transport.focus({preventScroll:true});
-    animate(since);cleanup=()=>cancelAnimationFrame(frame);
+    animate();cleanup=()=>cancelAnimationFrame(frame);
   }
   function goodbye(){
     page('story-goodbye','goodbye');audio.stop();
     root.innerHTML=`<main class="story-goodbye"><img src="${ASSETS.titleLogo}" alt="NDC STREET SESSION"><h1>See you next session!</h1></main>`;
-    const timer=setTimeout(title,1700);cleanup=()=>clearTimeout(timer);
+    cleanup=clock.after(title,1700);
   }
   function act(action){
     if(action==='home'){title();return;}
@@ -183,5 +191,5 @@ export function createStory({root,storage,audio,setScreen,startGame,title,utilit
       if(action==='ending'&&progress.best[4]>=TARGET)enterEnding();
     }else if((phase==='credits'&&action==='finish')||(phase==='credits-complete'&&action==='advance'))goodbye();
   }
-  return {act,result,dispose};
+  return {act,complete,result,dispose};
 }

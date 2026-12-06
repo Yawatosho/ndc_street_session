@@ -1,8 +1,8 @@
 export const RULESET = Object.freeze({
-  version: '0.4.0-ndc9', initialTimeMs: 30000, maxTimeMs: 45000, wrongPenaltyMs: 2000,
+  version: '0.4.1-ndc9', initialTimeMs: 30000, maxTimeMs: 45000, wrongPenaltyMs: 2000,
   baseScoreCoefficient: 100, baseScoreExponent: 2, comboCoefficient: 10, correctPerLevel: 5,
   comboMilestones: {5:'GOOD GROOVE',10:'ON FIRE',20:'FEVER',30:'OVERDRIVE',50:'LEGENDARY'},
-  takeover: Object.freeze({charge:20, questions:10, multiplier:2, feedbackMs:350, freezeMs:900, cutinMs:2050, types:['true_false','single_choice','higher_lower']}),
+  takeover: Object.freeze({charge:20, audioLeadCorrect:5, questions:10, multiplier:2, feedbackMs:350, freezeMs:900, cutinMs:2050, types:['true_false','single_choice','higher_lower']}),
   feedbackMs: 800, maxConsecutiveSameType: 2, recentEntryWindow: 5, generationAttemptLimit: 20, historyLimit: 20,
   questionTypes: {
     true_false: {weight:20,timeAddMs:2000,name:'TRUE OR FALSE',ja:'○×'},

@@ -1,7 +1,7 @@
-import {ASSETS} from '../config/assets.js?v=dialogue-1&voice=ac05156d&menu-voice=1&finish=1&takeover=2&takeover-voice=1&correct-voices=1&audio-pack=1';
-import {trackById} from '../config/music.js?v=music-3';
-import {createKit, createPhrase} from './kit.js?v=takeover-3';
-import {cues} from './cues.js?v=start-voice-only-1';
+import {ASSETS} from '../config/assets.js?v=421cd3c351822915';
+import {trackById} from '../config/music.js?v=421cd3c351822915';
+import {createKit, createPhrase} from './kit.js?v=421cd3c351822915';
+import {cues} from './cues.js?v=421cd3c351822915';
 
 const interfaceCues = new Set(['menu_open', 'menu_back', 'gear_select', 'gear_lock', 'record_flip', 'transport', 'input_on', 'input_off', 'link']);
 const voicePriority = {takeover_intro:5, takeover_combo:5, takeover_perfect:5, takeover_end:5, timeout_call: 5, correct: 3, incorrect: 3, time_low: 2, gear_select_intro: 3, music_select_intro: 3, round_ready: 3, session_start: 3, level_up: 3, combo_milestone: 4, session_end: 4, new_record: 5};
@@ -65,16 +65,20 @@ export class AudioDirector {
       this.routedMusic = true;
       this.bgm.volume = 1;
     } catch {}
-    for (const entry of [...Object.values(this.manifest.effects ?? {}), ...Object.values(this.manifest.voices ?? {})]) {
-      for (const path of [entry].flat()) this.preload(path);
-    }
+  }
+
+  warmCues(...names) {
+    if (!this.context || this.settings.muted || !this.settings.seVolume) return Promise.resolve();
+    const paths = new Set(names.flatMap(name =>
+      [this.manifest.voices?.[name], this.manifest.effects?.[name]].flat().filter(Boolean)));
+    return Promise.all([...paths].map(path => this.preload(path)));
   }
 
   async preload(path) {
-    if (!path) return;
+    if (!path || !this.context) return;
     if (this.pendingLoads.has(path)) return this.pendingLoads.get(path);
     if (this.buffers.has(path)) return;
-    this.buffers.set(path, null);
+
     const request = (async () => {
       try {
         const response = await fetch(resolveClip(path));
@@ -98,18 +102,19 @@ export class AudioDirector {
     try {
       if (!this.context) this.init();
       // A resume requested before activation can stay pending until a later tap.
-      if (this.context.state !== 'running') this.context.resume().catch(() => {});
+      if (this.context.state !== 'running') this.resuming = this.context.resume().catch(() => {});
     } catch {} // Music and gameplay still work without Web Audio.
     if (gesture && this.bgm.paused && this.canPlayMusic()) this.bgm.play().catch(() => {});
   }
 
   canPlayMusic() {
-    return this.takeoverPhase !== 'freeze' && (!this.settings.muted || !this.bgm.loop) &&
+    return !this.suspended && this.takeoverPhase !== 'freeze' && (!this.settings.muted || !this.bgm.loop) &&
       (this.playing || this.previewing || this.inSettings || this.inSelection || this.inResult);
   }
 
   update(settings) {
     this.settings = settings;
+    if (this.takeoverPhase === 'play' && !settings.muted) this.warmTakeover();
     const track = trackById(settings.track);
     this.hz = 440 * 2 ** ((track.cueNote - 69) / 12);
     this.grid = 60 / track.bpm / 4;
@@ -131,6 +136,15 @@ export class AudioDirector {
     }
     if ((settings.muted && this.bgm.loop) || this.takeoverPhase === 'freeze') { this.previewing = false; this.bgm.pause(); }
     else if (this.canPlayMusic()) this.bgm.play().catch(() => {});
+  }
+
+  setSuspended(value) {
+    if (Boolean(this.suspended) === value) return;
+    this.suspended = value;
+    if (value) {
+      this.clear();
+      this.bgm.pause();
+    } else this.update(this.settings);
   }
 
   setSettingsOpen(open) {
@@ -162,24 +176,28 @@ export class AudioDirector {
     this.update(this.settings);
   }
   warmTakeover() {
-    const blackoutReady = this.context && this.preload(blackoutClip);
-    if (this.context) {
+    if (this.settings.muted) return;
+    let blackoutReady;
+    if (this.context && this.settings.seVolume) {
+      blackoutReady = this.preload(blackoutClip);
       for (const path of takeoverCorrectClips) this.preload(path);
       this.preload(hornClip).then(() => {
         if (!this.buffers.get(hornClip)) this.preload(hornFallback);
       });
+      this.warmCues('takeover_intro','takeover_end','takeover_perfect',
+        ...[2,4,6,8].map(combo => 'takeover_combo_' + combo));
     }
-    if (!this.takeoverLoad) {
+    if (!this.takeoverUrl && !this.takeoverLoad) {
       this.takeoverLoad = fetch(takeoverTheme).then(async response => {
         if (response.ok) this.takeoverUrl = URL.createObjectURL(await response.blob());
-      }).catch(() => {});
+      }).catch(() => {}).finally(() => { this.takeoverLoad = null; });
     }
     return blackoutReady;
   }
 
   playTakeoverSample(key, buffer, volume, delay = 0) {
     if (!buffer || !this.context || this.context.state !== 'running' ||
-        this.settings.muted || !this.settings.seVolume || document.hidden) return;
+        this.settings.muted || !this.settings.seVolume || this.suspended || document.hidden) return;
     this.lanes.get(key)?.stop();
     const phrase = createPhrase(this.context, this.fxDuck, this.kit, () => {
       if (this.lanes.get(key) === phrase) this.lanes.delete(key);
@@ -252,13 +270,13 @@ export class AudioDirector {
     }
   }
   async playPreview() {
-    if (this.settings.muted || this.playing || this.previewing) return;
+    if (this.suspended || this.settings.muted || this.playing || this.previewing) return;
     const request = ++this.previewRequest;
     const source = trackById(this.settings.track).url;
     if (this.bgm.src !== source) this.bgm.src = source;
     this.bgm.currentTime = 0;
     this.previewing = true;
-    try { await this.bgm.play(); } catch { if (request === this.previewRequest) this.previewing = false; }
+    try { await this.bgm.play(); } catch { if (request === this.previewRequest) this.stopPreview(); }
   }
 
   clear() {
@@ -284,7 +302,6 @@ export class AudioDirector {
     if (this.voice && priority < this.voiceRank && !verdict) return;
     const nextQuestion = name === 'question_start';
     if (nextQuestion && (this.voice || now - this.lastVoice < 2 || Math.random() >= .40)) return;
-    if (this.voice && this.voiceEvent !== name && priority >= this.voiceRank) this.voice.stop();
     if (priority === 1 && !nextQuestion) {
       if (this.voice && this.voiceEvent === name) return;
       if (this.voiceEvent !== 'question_start' && now - this.lastVoice < 1.15) return;
@@ -293,7 +310,9 @@ export class AudioDirector {
     const voices = this.manifest.voices ?? {};
     const variant = name + '_' + detail.combo;
     const key = ['combo_milestone','takeover_combo'].includes(name) && voices[variant] ? variant : name;
-    const paths = [voices[key]].flat().filter(path => this.buffers.get(path));
+    const candidates = [voices[key]].flat().filter(Boolean);
+    for (const path of candidates) if (!this.buffers.has(path)) this.preload(path);
+    const paths = candidates.filter(path => this.buffers.get(path));
     if (!paths.length) return;
     const speaker = path => path.split('/').pop().split('_')[0];
     const history = this.voiceHistory.get(key) ?? [];
@@ -327,7 +346,7 @@ export class AudioDirector {
   event(name, detail = {}) {
     const suppressed = this.takeoverPhase === 'play' && ['correct','incorrect','question_start'].includes(name);
     const hasVoice = !suppressed && detail.voice !== false && (voicePriority[name] || this.manifest.voices?.[name]);
-    if ((!cues[name] && !hasVoice) || this.settings.muted || !this.settings.seVolume || document.hidden || !this.context) return;
+    if ((!cues[name] && !hasVoice) || this.settings.muted || !this.settings.seVolume || this.suspended || document.hidden || !this.context) return;
     if (this.context.state !== 'running') {
       const scene = this.scene, when = performance.now();
       this.resuming?.then(() => {
@@ -337,8 +356,11 @@ export class AudioDirector {
     }
     if (!cues[name] || detail.effects === false) {
       if (detail.effects === false) {
-        this.lanes.forEach(phrase => phrase.stop());
-        this.lanes.clear();
+        const lanes = name === 'correct' || name === 'incorrect' ? ['input','deck','accent'] : this.lanes.keys();
+        for (const lane of lanes) {
+          this.lanes.get(lane)?.stop();
+          this.lanes.delete(lane);
+        }
       }
       if (hasVoice) this.speak(name, detail);
       return;
@@ -366,6 +388,7 @@ export class AudioDirector {
     const takeoverPool = name === 'correct' && detail.takeover
       ? takeoverCorrectClips.map(path => this.buffers.get(path)).filter(Boolean) : [];
     const takeoverSample = takeoverPool.length && takeoverPool[Math.floor(Math.random() * takeoverPool.length)];
+    for (const path of [variant, effects[name]]) if (path && !this.buffers.has(path)) this.preload(path);
     const sample = takeoverSample || this.buffers.get(variant) || this.buffers.get(effects[name]);
     if (sample) phrase.sample(sample, takeoverSample ? 1 : input ? .20 : .40);
     else cues[name](phrase, this.hz, this.grid, detail);

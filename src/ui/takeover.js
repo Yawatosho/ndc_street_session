@@ -1,4 +1,4 @@
-import {RULESET} from '../config/rules.js?v=difficulty-1&takeover=1';
+import {RULESET} from '../config/rules.js?v=421cd3c351822915';
 
 const rules=RULESET.takeover;
 const art=new URL('../../assets/characters/takeover.webp',import.meta.url).href;
@@ -62,10 +62,9 @@ export function concertStage(){
     <div class="concert-marquee">TAKEOVER<b>SCORE ×${rules.multiplier}</b></div></div>`;
 }
 
-export function showTakeoverGain(root,gain,combo,pointer){
+export function showTakeoverGain(root,clock,gain,combo,pointer){
   const stage=root.querySelector('.session-stage');
   const question=root.querySelector('#question');
-  stage.querySelector('.take-gain')?.remove();
   const tag=document.createElement('div');
   tag.className='take-gain';
   tag.setAttribute('aria-hidden','true');
@@ -93,5 +92,6 @@ export function showTakeoverGain(root,gain,combo,pointer){
   const left=pointer&&x+margin>maxLeft?x-margin-width:x+margin;
   tag.style.left=`${Math.max(margin,Math.min(left,maxLeft))}px`;
   tag.style.top=`${Math.max(height/2+margin,Math.min(y,stage.clientHeight-height/2-margin))}px`;
-  setTimeout(()=>tag.remove(),720);
+  const cancel=clock.after(()=>tag.remove(),720);
+  return ()=>{cancel();tag.remove();};
 }
