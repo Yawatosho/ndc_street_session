@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+ <defs>
+  <pattern id="windows" width="160" height="190" patternUnits="userSpaceOnUse"><path fill="#d1e5e9" d="M0 0h160v190H0z"/><path fill="#f4f4ed" d="M8 6h144v9H8zM8 15h8v170H8z"/><path fill="#fff" opacity=".5" d="m18 15 70 0-70 170z"/></pattern>
+  <pattern id="books" width="180" height="105" patternUnits="userSpaceOnUse"><path fill="#dad6cb" d="M0 0h180v105H0z"/><path fill="#aaa99e" d="M0 96h180v9H0z"/><path fill="#c5bba9" d="M10 20h19v72H10zm23 4h13v68H33zm58-8h21v76H91z"/><path fill="#adb8a7" d="M51 10h16v82H51zm65 27h24v55h-24z"/><path fill="#a9bdc6" d="M71 20h16v72H71zm74-4h23v76h-23z"/></pattern>
+ </defs>
+ <path fill="#a8d9f6" d="M0 0h1600v1000H0z"/>
+ <path fill="#fff" opacity=".68" d="M90 103c7-45 89-72 131-35 30-14 79 8 87 34H90zm600-60c21-44 77-44 101-18 38-22 79 2 83 25H690z"/>
+ <path fill="#eeede6" d="m0 265 1010-151 590 64v822H0z"/>
+ <path fill="url(#windows)" d="m0 315 950-142v499L0 735z"/>
+ <path fill="#f9f8f1" d="m0 262 1010-151 590 64v40l-591-60L0 309z"/>
+ <path fill="#c2c2b9" d="m952 180 47-7v526l-47 3zM0 718l1010-54 590 40v35l-590-29L0 758z"/>
+ <path fill="#f7f5ef" d="m0 410 1010-103v30L0 447zm180-137 28-4v449l-28 2zm411-61 25-4v489l-25 1z"/>
+ <path fill="#e7e5dc" d="M1010 155 1600 215v490l-590-41z"/>
+ <path fill="url(#books)" d="M65 792h760v208H65z"/>
+ <path fill="#bdbcb3" d="M50 778h790v14H50zM50 778h15v222H50zm775 0h15v222h-15z"/>
+ <path fill="#d4d4cb" d="m850 751 750-27v276H850z"/>
+ <g fill="none" stroke="#b1b3ad" stroke-width="3"><path d="m0 1000 1010-290 590 105M1010 710l180 290M1010 710 630 1000M1010 710 80 1000M0 880l1600-81M0 949l1600-79"/></g>
+ <path fill="#121212" d="m56 544 470-40v81l-470 38z"/>
+ <text x="77" y="590" fill="#f7f5ef" font-family="sans-serif" font-weight="900" font-size="40" transform="rotate(-5 77 590)">THE LIBRARY / 00</text>
+ <path fill="#d6ef35" d="m0 960 1600-236v24L0 989z"/>
+</svg>

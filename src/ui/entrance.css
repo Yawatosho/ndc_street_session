@@ -1,0 +1,129 @@
+/* Record sleeve, screen print and die-cut lettering share the arcade palette. */
+.screen-intro { background: #211e24; color: var(--paper) }
+.screen-intro::after { display: none }
+.round-poster {
+  --round-paper: #fff8e8;
+  --round-ink: #211e24;
+  position: relative; isolation: isolate; height: 100%; overflow: hidden;
+  background: #28232a;
+}
+.round-venue {
+  position: absolute; z-index: -3; inset: 0;
+  background: linear-gradient(105deg,#211923bb 3%,#21192340 60%,transparent),
+    url('../../assets/backgrounds/forecourt.webp') center / cover;
+  filter: grayscale(1); opacity: .42;
+}
+.round-poster::before {
+  content: ''; position: absolute; inset: 0; z-index: -2;
+  background: radial-gradient(#241e25 1.8px,transparent 2.6px) 0 0 / 12px 12px, var(--orange);
+  clip-path: polygon(68% 0,100% 0,100% 100%,44% 100%,51% 86%,49% 87%,58% 64%,56% 66%);
+}
+.round-platter {
+  --disc-size: 1070px; position: absolute; top: -5%; right: -4%; z-index: -1;
+}
+.round-platter .vinyl-disc {
+  border: 8px solid var(--round-ink); outline: 4px solid var(--round-paper);
+  box-shadow: 0 0 0 14px var(--round-ink);
+  background: conic-gradient(from -40deg,transparent,#e1cde45c 29deg,transparent 76deg 178deg,#f5e4cb45 222deg,transparent 275deg),
+    repeating-radial-gradient(circle,#26212b 0 4px,#4b414a 5px,#29232b 8px);
+}
+.round-platter .vinyl-label { width: 47%; height: 47% }
+.round-portrait {
+  position: absolute; inset: 3% -1% 0 55%; pointer-events: none;
+  filter: drop-shadow(5px 2px var(--round-paper)) drop-shadow(-4px -1px var(--round-paper)) drop-shadow(11px 7px var(--round-ink));
+}
+.round-portrait img { display: block; margin: 0 auto; height: 155%; width: auto; max-width: none }
+.round-copy { position: absolute; z-index: 1; left: 5.8%; top: 25%; transform: rotate(-4deg); transform-origin: 0 55% }
+.round-mode {
+  display: table; padding: 5px 20px 8px; margin-left: 14px; color: var(--round-ink); background: var(--round-paper);
+  border-left: 12px solid var(--orange); font: italic 900 43px/.96 var(--display); letter-spacing: .06em;
+}
+.round-title {
+  display: flex; gap: .07em; align-items: baseline; width: fit-content; margin: 4px 0 18px;
+  color: var(--round-paper); font: italic 900 221px/.9 var(--display); letter-spacing: .015em;
+  text-shadow: 6px 7px var(--round-ink); outline: none;
+}
+.round-title b { color: var(--lime); font: inherit; font-size: 1.46em; line-height: .84; text-shadow: 6px 7px var(--round-ink), 11px 12px var(--orange) }
+.round-cue {
+  position: relative; isolation: isolate; width: fit-content;
+  margin-left: 14px; padding: 5px 54px 14px 23px; color: var(--round-ink);
+  font: italic 900 96px/1 var(--display);
+  filter: drop-shadow(6px 7px var(--round-ink));
+}
+.round-cue::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; background: var(--orange);
+  clip-path: polygon(2% 3%,100% 0,95% 46%,99% 42%,93% 94%,0 100%);
+}
+.round-cue strong { display: block }
+[data-call=go] .round-cue::before { background: var(--lime) }
+.round-footer {
+  position: absolute; inset: auto 0 0; min-height: 110px; display: flex; align-items: center; justify-content: space-between;
+  padding: 15px 5.4%; gap: 25px; color: var(--round-paper); background: var(--round-ink); border-top: 4px solid var(--label-color);
+}
+.round-track,.round-controls { display: flex; align-items: center; gap: 18px }
+.round-track { font: italic 900 39px/1 var(--display); letter-spacing: .015em }
+.round-track i {
+  width: 43px; aspect-ratio: 1; border: 3px solid var(--round-paper); border-radius: 50%;
+  background: radial-gradient(circle,var(--round-ink) 0 9%,var(--label-color) 10% 35%,transparent 36%),
+    repeating-radial-gradient(circle,#615761 0 1px,transparent 2px 5px);
+}
+.round-controls button { min-height: 50px; padding: 6px 15px; font-size: 18px; background: transparent; color: inherit }
+.round-controls button:focus-visible { outline-color: var(--lime) }
+.round-controls [data-action=skip-call] { border: 2px solid #fff8e88a }
+.round-controls [data-action=skip-call] b { margin-left: 6px; font-size: 23px }
+.round-controls .sound-button { border: 0 }
+
+@media (width <= 700px) and (orientation: portrait) {
+  #app.screen-intro { inset: 0; width: auto; height: auto; transform: none }
+  .round-poster::before { clip-path: polygon(63% 0,100% 0,100% 75%,13% 75%) }
+  .round-venue { background-position: 52% center }
+  .round-platter { --disc-size: min(116vw,65dvh); right: -18%; top: 5% }
+  .round-portrait { inset: 5% -6% 10% 24%; filter: drop-shadow(2px 1px var(--round-paper)) drop-shadow(-2px -1px var(--round-paper)) }
+  .round-portrait img { width: auto; height: 96%; margin-left: auto }
+  .round-copy { left: 5%; top: auto; bottom: max(16%,77px) }
+  .round-copy::before {
+    content: ''; position: absolute; z-index: -1; inset: -17% -9% -28% -16%;
+    background: var(--round-ink);
+    clip-path: polygon(0 21%,79% 1%,75% 9%,98% 7%,92% 19%,100% 14%,91% 91%,0 100%);
+  }
+  .round-mode { margin-left: 3px; border-width: 5px; padding: 3px 8px; font-size: clamp(15px,4vw,27px) }
+  .round-title { font-size: min(16vw,11dvh); margin: 2px 0 8px; text-shadow: 2px 2px var(--round-ink) }
+  .round-title b { text-shadow: 2px 2px var(--round-ink),4px 4px var(--orange) }
+  .round-cue { margin-left: 3px; padding: 2px 20px 5px 9px; font-size: min(9.6vw,6.5dvh); filter: drop-shadow(2px 3px var(--round-ink)) }
+  .round-footer { min-height: 57px; padding: 4px 4% max(4px,env(safe-area-inset-bottom)); gap: 6px; border-width: 2px }
+  .round-track { gap: 6px; font-size: clamp(15px,4.5vw,24px) }
+  .round-track i { width: 20px; border-width: 1px; flex-shrink: 0 }
+  .round-controls { gap: 3px; flex-shrink: 0 }
+  .round-controls button { min-height: 44px; padding: 3px 5px; font-size: 12px }
+  .round-controls .sound-button { gap: 3px }
+  .round-controls [data-action=skip-call] { border: 0 }
+  .round-controls [data-action=skip-call] b { font-size: 16px; margin-left: 0 }
+}
+
+@keyframes sleeve-peel { from { transform: translateX(0) skewX(-17deg) } to { transform: translateX(var(--peel,112%)) skewX(-17deg) } }
+@keyframes print-in { from { translate: -28px 9px; opacity: .45 } to { translate: 0 0; opacity: 1 } }
+@keyframes ink-reveal { from { clip-path: inset(0 100% 0 0) } to { clip-path: inset(0) } }
+@keyframes call-stamp { from { scale: 1.17; rotate: -3deg } 68% { scale: .97 } to { scale: 1; rotate: 0deg } }
+@keyframes mc-in { from { translate: 5% 2% } to { translate: 0 0 } }
+@keyframes sleeve-title { from { scale: 1.035 } to { scale: 1 } }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion=full] {
+    .cover-art { animation: sleeve-title 550ms ease-out both }
+    .cover-wordmark img,.cover-mode strong { animation: print-in 280ms ease-out both }
+    #app[data-entry=back] { --peel: -112% }
+    #app:is([data-entry=forward],[data-entry=back]) :is(.gear-room,.music-room,.cover-stage)::after {
+      content: ''; position: absolute; z-index: 10; pointer-events: none; inset: -1% -16%;
+      background: linear-gradient(90deg,transparent 0 10%,var(--orange) 10% 11%,transparent 11% 13%,
+        var(--lime) 13% 16%,#231e25 16% 30%,#231e2538 30% 50%,transparent 50%);
+      animation: sleeve-peel 280ms cubic-bezier(.56,.03,.23,1) both;
+    }
+    .gear-header .gear-heading,.gear-stock .gear-rack header,.music-caption .music-details { animation: print-in 320ms ease-out both }
+    .rack-boost header { animation-delay: 50ms }
+    .gear-header::before,.info-dialog h2 { animation: ink-reveal 270ms ease-out both }
+    .round-copy { animation: print-in 230ms ease-out both }
+    .round-portrait { animation: mc-in 350ms cubic-bezier(.19,.76,.24,1) both }
+    .round-platter .vinyl-label { animation: vinyl-turn calc(var(--beat) * 7) linear infinite }
+    [data-call=go] .round-cue { animation: call-stamp 215ms ease-out both }
+    .screen-game[data-entry=forward] .performer { animation: mc-in 220ms ease-out both }
+  }
+}

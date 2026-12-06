@@ -1,0 +1,75 @@
+/* All layout and hit testing use the same 1920 × 1080 stage. */
+html, body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #09090b;
+}
+body { position: fixed; inset: 0 }
+.landscape-notice { display: none }
+@media (orientation: portrait) and (any-pointer: coarse) {
+  body > #app, body dialog { display: none !important }
+  .landscape-notice {
+    display: grid; place-content: center; justify-items: center; gap: 24px;
+    position: absolute; inset: 0; padding: 24px;
+    color: var(--paper); text-align: center;
+  }
+  .landscape-notice img { width: min(100%, 320px); height: auto }
+  .landscape-notice p { font-size: 18px }
+}
+@media (orientation: landscape) and (any-pointer: coarse) {
+  body {
+    width: auto; height: auto;
+    inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+}
+#app {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1920px;
+  height: 1080px;
+  min-height: 0;
+  transform: translate(-50%, -50%) scale(var(--stage-scale, 0));
+  overflow: clip;
+}
+.screen-result, .screen-records, .screen-error { background-color: var(--paper) }
+/* Native modal dialogs are promoted above their transformed parent. */
+dialog.info-dialog {
+  position: fixed;
+  inset: 50% auto auto 50%;
+  margin: 0;
+  transform: translate(-50%, -50%) scale(var(--stage-scale));
+  max-width: 1880px;
+  max-height: 950px;
+}
+dialog.info-dialog::backdrop { background: #0009 }
+.screen-utilities { display: flex; gap: 16px; align-items: center }
+button.fullscreen-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 8px;
+  background: transparent;
+  color: inherit;
+  font: 800 16px/1 var(--body);
+}
+button.fullscreen-button:hover { color: #a8c21a }
+.fullscreen-button svg { width: 23px; height: 23px }
+.fullscreen-note {
+  position: absolute;
+  right: 38px;
+  bottom: 64px;
+  z-index: 20;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 10px 16px;
+}
+
+@media (pointer: coarse) and (max-width: 700px),
+       (pointer: coarse) and (orientation: landscape) and (max-height: 700px) {
+  #app button.fullscreen-button { display: none }
+}

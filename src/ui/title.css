@@ -1,0 +1,63 @@
+/* Set the title and start control into the open corner of the supplied print. */
+.screen-title {
+  --cover-ink: #302930;
+  --cover-paper: #f8f3ee;
+  --cover-lime: #d7ee31;
+  --cover-orange: #ff912e;
+  --cover-edge: 86.4px;
+  display: grid;
+  grid-template-rows: minmax(0,1fr) auto;
+  height: 1080px;
+  min-height: 350px;
+  background: var(--cover-paper);
+  color: var(--cover-ink);
+}
+.screen-title:after { display: none }
+.cover-stage { position: relative; min-height: 0; isolation: isolate; overflow: hidden }
+.cover-art {
+  position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: 65% 34%;
+}
+.cover-menu {
+  position: absolute; left: var(--cover-edge); top: 13%;
+  width: 652.8px; display: grid; justify-items: start;
+  gap: 41.04px;
+}
+/* Size the visible artwork rather than the transparent padding in logo.webp. */
+.cover-wordmark { position: relative; width: 100%; aspect-ratio: 1527 / 692; margin: 0; transform: rotate(-4deg) }
+.cover-wordmark img {
+  position: absolute; left: -21.94%; top: -2.75%; width: 142.24%; max-width: none;
+  filter: drop-shadow(2px 3px 0 var(--cover-paper));
+}
+.cover-mode {
+  position: relative; isolation: isolate; display: flex; justify-content: space-between; align-items: center;
+  width: 85%; min-height: 52px; padding: .13em .58em .18em; margin-left: 1%;
+  color: #221d20; background: transparent; filter: drop-shadow(3px 4px 0 var(--cover-ink));
+  font: italic 900 81.6px/1 var(--display);
+}
+.cover-mode:before,.cover-mode:after {
+  content: ""; position: absolute; z-index: -1;
+  clip-path: polygon(4% 0,100% 0,96% 100%,0 100%);
+}
+.cover-mode:before { inset: 0; background: var(--cover-ink) }
+.cover-mode:after { inset: 2px 3px; background: var(--cover-orange) }
+.cover-mode span { font: 700 .86em/1 Arial,sans-serif }
+.cover-mode:hover:after,.cover-mode:focus-visible:after { background: var(--cover-lime) }
+.cover-rail {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  padding: 0 var(--cover-edge) 0px;
+  background: var(--cover-ink); border-top: 3px solid var(--cover-lime); color: var(--cover-paper);
+}
+.cover-links,.cover-utilities { display: flex; align-items: center; gap: 38px }
+.cover-links button,.cover-utilities button {
+  min-height: 46px; display: inline-flex; align-items: center; justify-content: center;
+  gap: .55em; padding: 4px; color: inherit; background: transparent; border: 0;
+}
+.cover-links button { font-size: 19.2px; min-height: 64.8px }
+.cover-links svg { width: 1.3em; height: 1.3em; color: var(--cover-lime) }
+.cover-utilities .sound-button { font: italic 900 .85rem/1 var(--display) }
+.cover-credit { font-size: .72rem; text-decoration: underline; text-underline-offset: 3px }
+.cover-best { font: italic 900 16px/1 var(--display); white-space: nowrap }
+.cover-best b { margin-left: .28em; font-size: 1.15em; color: var(--cover-lime) }
+.cover-rail button:hover,.cover-rail button:focus-visible { color: var(--cover-lime) }
+.cover-rail button:focus-visible { outline-color: var(--cover-lime); outline-offset: -2px }
