@@ -1,23 +1,23 @@
-import {mountSessionHud} from './session-hud.js?v=421cd3c351822915';
-import {createStory} from './story.js?v=421cd3c351822915';
-import {StorySession,StoryGenerator,stages,LENGTH,TARGET} from '../game/story.js?v=421cd3c351822915';
-import {warmTakeoverArt,takeoverMeter,updateTakeoverMeter,mountTakeoverCall,concertStage,showTakeoverGain} from './takeover.js?v=421cd3c351822915';
-import {bindAnswerDrag} from './answer-drag.js?v=421cd3c351822915';
-import {fullscreenButton,toggleFullscreen,portraitTouch} from './viewport.js?v=421cd3c351822915';
-import {RULESET} from '../config/rules.js?v=421cd3c351822915';
-import {ASSETS} from '../config/assets.js?v=421cd3c351822915';
-import {createCatalog} from '../data/model.js?v=421cd3c351822915';
-import {QuestionGenerator,seededRandom} from '../questions/generator.js?v=421cd3c351822915';
-import {Session} from '../game/session.js?v=421cd3c351822915';
-import {readRecords,saveResult,PREVIOUS_RULESET_VERSIONS} from '../storage/records.js?v=421cd3c351822915';
-import {TRACKS,trackById} from '../config/music.js?v=421cd3c351822915';
-import {gearItem,readLoadout,saveLoadout} from '../config/gear.js?v=421cd3c351822915';
-import {mountGearSelect} from './gear-select.js?v=421cd3c351822915';
-import {mountMusicSelect,vinylDisc} from './music-select.js?v=421cd3c351822915';
-import {AudioDirector} from '../effects/audio.js?v=421cd3c351822915';
-import {carryRecord,mountRoundCall} from './round-call.js?v=421cd3c351822915';
-import {debug} from './dev-tools.js?v=421cd3c351822915';
-import {createSceneClock} from './scene-clock.js?v=421cd3c351822915';
+import {mountSessionHud} from './session-hud.js?v=89974a429020793c';
+import {createStory} from './story.js?v=89974a429020793c';
+import {StorySession,StoryGenerator,stages,LENGTH,TARGET} from '../game/story.js?v=89974a429020793c';
+import {warmTakeoverArt,takeoverMeter,updateTakeoverMeter,mountTakeoverCall,concertStage,showTakeoverGain} from './takeover.js?v=89974a429020793c';
+import {bindAnswerDrag} from './answer-drag.js?v=89974a429020793c';
+import {fullscreenButton,toggleFullscreen,portraitTouch} from './viewport.js?v=89974a429020793c';
+import {RULESET} from '../config/rules.js?v=89974a429020793c';
+import {ASSETS} from '../config/assets.js?v=89974a429020793c';
+import {createCatalog} from '../data/model.js?v=89974a429020793c';
+import {QuestionGenerator,seededRandom} from '../questions/generator.js?v=89974a429020793c';
+import {Session} from '../game/session.js?v=89974a429020793c';
+import {readRecords,saveResult,PREVIOUS_RULESET_VERSIONS} from '../storage/records.js?v=89974a429020793c';
+import {TRACKS,trackById} from '../config/music.js?v=89974a429020793c';
+import {gearItem,readLoadout,saveLoadout} from '../config/gear.js?v=89974a429020793c';
+import {mountGearSelect} from './gear-select.js?v=89974a429020793c';
+import {mountMusicSelect,vinylDisc} from './music-select.js?v=89974a429020793c';
+import {AudioDirector} from '../effects/audio.js?v=89974a429020793c';
+import {carryRecord,mountRoundCall} from './round-call.js?v=89974a429020793c';
+import {debug} from './dev-tools.js?v=89974a429020793c';
+import {createSceneClock} from './scene-clock.js?v=89974a429020793c';
 
 const root=document.querySelector('#app');
 const storage={getItem:k=>{try{return localStorage.getItem(k);}catch{return null;}},setItem:(k,v)=>localStorage.setItem(k,v)};
@@ -844,7 +844,7 @@ function scheduleFrame(){
   });
 }
 try{
-  const response=await fetch(new URL('../data/ndc9.json?v=421cd3c351822915',import.meta.url));if(!response.ok)throw new Error('NDCデータの読み込みに失敗しました');
+  const response=await fetch(new URL('../data/ndc9.json?v=89974a429020793c',import.meta.url));if(!response.ok)throw new Error('NDCデータの読み込みに失敗しました');
   const data=await response.json();metadata=data.metadata;catalog=createCatalog(data.entries);title();
   // QA controls are only available on localhost with an explicit query; never on Pages.
   if(debug&&new URLSearchParams(location.search).has('qa'))window.__NDC_QA={get session(){return session;},get question(){return session?.question;},start:(type,level)=>start(type,level),expire:()=>{session.anchor=performance.now()-session.remainingMs;},setRemaining:ms=>{session.remainingMs=ms;session.anchor=performance.now();},seed:n=>{generator.rng=seededRandom(n);},refreshHud:()=>hud.update(),get connections(){return {...connections};}};

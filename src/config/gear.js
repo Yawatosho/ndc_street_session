@@ -16,7 +16,7 @@ const boost=[
   {id:'watch',name:'ビートウォッチ',label:'TIME BOOST',effect:{correctTimeMs:750},detail:'正解で残り時間をさらに0.75秒回復。上限45秒。'},
   {id:'sneaker',name:'ステップスニーカー',label:'COMBO BOOST',effect:{comboMultiplier:1.25},detail:'連続正解のコンボ加点が25％アップ。'},
   {id:'cap',name:'キープキャップ',label:'COMBO GUARD',effect:{guardUses:1},detail:'誤答時にコンボを1回だけキープ。時間ペナルティは通常どおり。'},
-  {id:'sling',name:'ディグ・ショルダー',label:'SCORE BOOST',effect:{baseBonus:50},detail:'正解ごとに50点加算。TAKEOVER中は100点加算。'},
+  {id:'sling',name:'ディグ・ショルダー',label:'SCORE BOOST',effect:{baseBonusRate:.45},detail:'正解時の基礎スコアが45％アップする。'},
 ].map(item=>({...item,slot:'boost',image:art(item.id)}));
 export const GEAR={knowledge,boost};
 export const gearItem=(slot,id)=>GEAR[slot]?.find(item=>item.id===id)??null;

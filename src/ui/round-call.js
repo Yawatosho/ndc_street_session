@@ -1,5 +1,5 @@
-import {ASSETS} from '../config/assets.js?v=421cd3c351822915';
-import {vinylDisc} from './music-select.js?v=421cd3c351822915';
+import {ASSETS} from '../config/assets.js?v=89974a429020793c';
+import {vinylDisc} from './music-select.js?v=89974a429020793c';
 
 // Carry the existing turntable between views in viewport coordinates. The stage
 // is scaled on desktop and becomes an unscaled portrait layout on phones.

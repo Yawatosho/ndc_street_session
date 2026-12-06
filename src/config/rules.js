@@ -1,5 +1,5 @@
 export const RULESET = Object.freeze({
-  version: '0.4.1-ndc9', initialTimeMs: 30000, maxTimeMs: 45000, wrongPenaltyMs: 2000,
+  version: '0.4.2-ndc9', initialTimeMs: 30000, maxTimeMs: 45000, wrongPenaltyMs: 2000,
   baseScoreCoefficient: 100, baseScoreExponent: 2, comboCoefficient: 10, correctPerLevel: 5,
   comboMilestones: {5:'GOOD GROOVE',10:'ON FIRE',20:'FEVER',30:'OVERDRIVE',50:'LEGENDARY'},
   takeover: Object.freeze({charge:20, audioLeadCorrect:5, questions:10, multiplier:2, feedbackMs:350, freezeMs:900, cutinMs:2050, types:['true_false','single_choice','higher_lower']}),
@@ -46,10 +46,11 @@ export const timeFactor = level => RULESET.levelTimeFactor[Math.min(10,Math.max(
 export const baseScoreForLevel = level => RULESET.baseScoreCoefficient * level**RULESET.baseScoreExponent;
 
 export function scoreForCorrect(level,combo,boost={},multiplier=1){
+  const baseScore=baseScoreForLevel(level);
   const comboBonus=RULESET.comboCoefficient * (combo-1)**2;
-  const gearBonus=(boost.baseBonus??0)+Math.round(comboBonus*((boost.comboMultiplier??1)-1));
+  const gearBonus=Math.round(baseScore*(boost.baseBonusRate??0))+Math.round(comboBonus*((boost.comboMultiplier??1)-1));
   return {
-    gain:(baseScoreForLevel(level)+comboBonus+gearBonus)*multiplier,
+    gain:(baseScore+comboBonus+gearBonus)*multiplier,
     gearScore:gearBonus*multiplier,
   };
 }

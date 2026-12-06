@@ -1,5 +1,5 @@
-import {RULESET, levelName} from '../config/rules.js?v=421cd3c351822915';
-import {LENGTH, StorySession} from '../game/story.js?v=421cd3c351822915';
+import {RULESET, levelName} from '../config/rules.js?v=89974a429020793c';
+import {LENGTH, StorySession} from '../game/story.js?v=89974a429020793c';
 
 export function mountSessionHud(root, session, refreshPortrait) {
   const get = selector => root.querySelector(selector);
