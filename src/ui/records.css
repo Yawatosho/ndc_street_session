@@ -7,7 +7,7 @@
 .record-bests{grid-template-columns:1fr 1fr;background:#211d24;margin:0;padding:28px;border-top:8px solid var(--lime);gap:20px}
 .record-bests>div:first-child{grid-column:1/-1;border-bottom:1px solid #716a70;padding-bottom:20px}
 .record-bests span{font:italic 900 25px var(--display)}
-.record-bests b{font-size:52px}.record-bests>div:first-child b{font-size:clamp(55px,5vw,90px);line-height:1}
+.record-bests b{font-size:52px}.record-bests>div:first-child b{font-size:90px;line-height:1}
 .record-log{display:flex;flex-direction:column;padding:48px 5%;min-height:0}
 .record-log h2{font-size:60px;margin:0 0 20px}.record-log h2 small{font-size:21px}
 .record-log .record-history{flex:1;min-height:0;max-height:none;margin:0;border-block:3px solid #282328}
@@ -15,14 +15,3 @@
 .record-log .record-row strong{font-size:32px}
 .record-log .empty-records{padding:12% 8%;font-size:26px}
 .record-log .result-actions button{font-size:34px}.record-log .save-note{font-size:18px}
-@media(max-width:700px) and (orientation:portrait){
- #app.screen-records{inset:0;width:auto;height:auto;min-height:0;transform:none;display:block;overflow-y:auto}
- .screen-records .records-card{display:block}.record-cover{padding:18px;border:0}
- .record-cover h1{font-size:42px;margin:0 0 14px}.record-cover h1 em{display:inline}
- .record-bests{grid-template-columns:2fr 1fr 1fr;gap:8px;padding:12px;border-width:4px}
- .record-bests>div:first-child{grid-column:auto;padding:0;border:0}
- .record-bests span{font-size:14px}.record-bests b,.record-bests>div:first-child b{font-size:26px}
- .record-log{padding:18px 4%}.record-log h2{font-size:32px;margin-bottom:10px}.record-log h2 small{font-size:13px}
- .record-log .record-history{flex:none;max-height:47svh}.record-log .record-row{font-size:11px;gap:5px}.record-log .record-row strong{font-size:17px}
- .record-log .empty-records{font-size:16px}.record-log .result-actions button{font-size:21px}.record-log .save-note{font-size:12px}
-}

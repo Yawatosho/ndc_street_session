@@ -10,10 +10,9 @@ fitStage();
 new ResizeObserver(fitStage).observe(document.body);
 
 export function fullscreenButton(){
-  if(!document.fullscreenEnabled)return '';
   const active=Boolean(document.fullscreenElement);
   const corners=active?'M9 3v6H3m18 0h-6V3M3 15h6v6m6 0v-6h6':'M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6';
-  return `<button class="fullscreen-button" data-action="fullscreen" aria-pressed="${active}" aria-label="全画面表示">
+  return `<button class="fullscreen-button" data-action="fullscreen" aria-pressed="${active}" aria-label="全画面表示"${document.fullscreenEnabled?'':' disabled'}>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="${corners}"/></svg>
     ${active?'全画面解除':'全画面'}
   </button>`;

@@ -67,12 +67,6 @@ export function createStory({root,storage,audio,setScreen,startGame,title,utilit
     if(who==='detective')return asset('story/detective_street_'+(streetDetective[pose]||streetDetective.normal)+'.webp');
     return poses[who][pose]||poses[who].normal;
   }
-  function mobilePortrait(who,pose){
-    const name=scene===0?(regular[who][pose]||regular[who].normal)
-      :who==='detective'?'detective_'+(streetDetective[pose]||streetDetective.normal)
-      :'librarian_'+(art.librarian[pose]?pose:'normal');
-    return asset('story/mobile_'+name+'.webp');
-  }
   function demo(n){
     scene=n;line=0;if(n>0&&n<6)index=n-1;
     page('story-demo','demo');
@@ -81,11 +75,8 @@ export function createStory({root,storage,audio,setScreen,startGame,title,utilit
     if(n===stages.length)audio.warmTakeover();
     root.innerHTML=`<div class="story-scenery ${ending?'ending-art':''}" style="background-image:url('${ending?endingArt:art.background}')"></div>
       ${bar(ending?'ENDING':opening?'OPENING':label(index)+'　/　'+stages[index].time)}
-      <main class="story-scene${ending?'':' story-dialogue'}"${scene===0?' data-outfit="regular"':''}><h1>${ending?'ONE MORE SESSION':opening?'イベント開催！':stages[index].name}</h1>
-      ${ending?'':`<div class="story-cast">${Object.keys(actors).map(w=>`<picture>
-        <source media="(max-width:700px) and (orientation:portrait) and (not (any-pointer:coarse))" srcset="${mobilePortrait(w,'normal')}">
-        <img class="story-actor ${w}" data-who="${w}" src="${portrait(w,'normal')}" alt="${actors[w]}">
-      </picture>`).join('')}</div>`}
+      <main class="story-scene"${scene===0?' data-outfit="regular"':''}><h1>${ending?'ONE MORE SESSION':opening?'イベント開催！':stages[index].name}</h1>
+      ${ending?'':Object.keys(actors).map(w=>`<img class="story-actor ${w}" data-who="${w}" src="${portrait(w,'normal')}" alt="${actors[w]}">`).join('')}
       <button class="story-line" data-story="advance" aria-description="次へ"><b></b><span aria-live="polite"></span><i aria-hidden="true">▸</i></button>
       <div class="story-transport">${btn('skip','SKIP »')}</div></main>`;
     paintLine();root.querySelector('.story-line').focus({preventScroll:true});
@@ -95,10 +86,7 @@ export function createStory({root,storage,audio,setScreen,startGame,title,utilit
     box.dataset.speaker=l.who;box.querySelector('b').textContent=actors[l.who];box.querySelector('span').textContent=l.text;
     for(const img of root.querySelectorAll('[data-who]')){
       const active=img.dataset.who===l.who;img.classList.toggle('speaking',active);
-      if(active){
-        img.previousElementSibling.srcset=mobilePortrait(l.who,l.pose);
-        img.src=portrait(l.who,l.pose);
-      }
+      if(active)img.src=portrait(l.who,l.pose);
     }
     audio.storyLine(l.voice);
   }

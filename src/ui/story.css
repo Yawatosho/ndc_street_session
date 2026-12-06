@@ -22,11 +22,10 @@
 [data-day="1"]{--day-wash:#fffcef}[data-day="2"]{--day-wash:#ffdaa9}[data-day="3"]{--day-wash:#ce92a2}[data-day="4"]{--day-wash:#646eae}
 [data-day] .story-scenery,[data-day].story-play .venue{background-color:var(--day-wash,#fff6dc)}
 .story-scene{position:relative;height:calc(100% - 96px);overflow:hidden}
-.story-cast{display:contents}
 .story-scene h1{position:absolute;z-index:2;left:4%;top:4%;background:var(--ink);color:#fff6df;padding:8px 28px 16px;transform:rotate(-3deg);font-size:65px;border-left:14px solid var(--orange)}
 /* Anchor both portraits at the eyes. The librarian's arcade sprites are
    tightly cropped, while her regular and cool sprites include her full body. */
-.story-scene,.outfit-reveal{container-type:size;--cast-width:min(83cqw,158cqh);--eye-line:33%}
+.story-scene,.outfit-reveal{--cast-width:1555px;--eye-line:33%}
 .story-actor{position:absolute;top:var(--eye-line);height:auto;width:var(--cast-width);max-width:none;
   transform:translate(-50%,var(--eye-offset));filter:brightness(.75) saturate(.8);transition:filter .17s}
 .story-actor.detective{left:28%;--eye-offset:-16%}
@@ -39,7 +38,7 @@
 .story-line[data-speaker=detective]>b{background:var(--orange)}
 .story-line i{position:absolute;right:25px;bottom:18px;font-size:22px}
 .story-transport{position:absolute;z-index:4;bottom:3%;right:4%}
-.outfit-reveal{position:absolute;inset:0;background:linear-gradient(110deg,#ff973288,transparent 48%,#dae93877)}
+.outfit-reveal{--cast-width:1594px;position:absolute;inset:0;background:linear-gradient(110deg,#ff973288,transparent 48%,#dae93877)}
 .outfit-logo{position:absolute;width:44%;left:28%;bottom:4%;filter:drop-shadow(8px 9px #282329);animation:story-stamp .48s ease-out both}
 .story-play .story-deck{grid-template-columns:18% 30% 31%;gap:2%}
 .story-stage-label,.story-counter{display:grid;gap:7px;font:italic 900 44px/1 var(--display)}
@@ -72,41 +71,4 @@
 .story-fade-out::after{content:'';position:absolute;inset:0;background:#19141b;z-index:10;pointer-events:none;animation:story-curtain .54s ease-in forwards}
 .story-line-out .story-scene{transition:opacity .32s;opacity:0}
 @keyframes story-curtain{from{opacity:0}to{opacity:1}}
-@media (max-width:700px) and (orientation:portrait){
-  #app:is(.screen-story,.screen-story-demo,.screen-story-result,.screen-story-goodbye){inset:0;transform:none;width:auto;height:auto;min-height:0;overflow:auto}
-  .screen-story,.screen-story-demo,.screen-story-result{--story-bar-height:54px}
-  .story-bar{padding:0 3%;gap:6px;font-size:14px;border-width:2px}
-  .story-bar>b{padding:5px 7px}.story-bar nav{gap:3px}.story-bar .sound-button,.story-bar .fullscreen-button{min-height:42px;font-size:11px;padding:4px}.story-bar .sound-button b,.story-bar .fullscreen-button{font-size:0}
-  .story-btn{font-size:19px;min-height:44px;padding:7px 11px;box-shadow:2px 2px var(--ink);border-width:2px}
-  .story-lineup{padding:5% 4%;height:auto;min-height:calc(100% - 54px)}.story-lineup h1{font-size:48px}
-  .story-list{gap:8px;margin:18px 0 25px}.story-list button{min-height:70px;grid-template-columns:1fr auto;padding:8px 12px;gap:3px;border-width:2px;box-shadow:3px 3px #30282d}
-  .story-list b,.story-list span,.story-list em{font-size:15px}.story-list strong{grid-row:2;grid-column:1;font-size:25px}.story-list em{grid-column:2;grid-row:2}
-  .story-scene{height:calc(100% - 54px)}.story-scene h1{font-size:33px;top:4%;padding:4px 12px 8px;border-width:5px}
-  .story-scene,.outfit-reveal{--cast-width:min(133cqw,140cqh);--eye-line:32%}
-  .story-actor.detective{left:25%}.story-actor.librarian{left:75%}
-  .story-dialogue{
-    display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:8px;padding:14px 4% 3%
-  }
-  .story-dialogue h1{position:relative;inset:auto;justify-self:start}
-  .story-dialogue .story-cast{display:block;position:relative;min-height:0}
-  .story-dialogue .story-actor{
-    top:auto;bottom:0;width:62%;height:100%;object-fit:contain;object-position:center bottom;transform:translateX(-50%)
-  }
-  .story-dialogue .story-line{position:relative;inset:auto;width:100%;margin-top:20px}
-  .story-dialogue .story-transport{position:relative;inset:auto;justify-self:end;margin-top:4px}
-  .story-line{left:4%;bottom:13%;width:92%;min-height:133px;padding:18px 14px 32px;font-size:19px;border-width:3px;box-shadow:5px 5px #292329}
-  .story-line>b{top:-28px;left:12px;font-size:15px;padding:1px 10px;border-width:2px}.story-line i{font-size:14px;right:12px;bottom:7px}
-  .story-scenery.ending-art{background-color:#241d29}
-  .outfit-logo{width:80%;left:10%;bottom:22%}
-  .story-report{height:auto;min-height:calc(100% - 54px);display:flex;flex-direction:column}
-  .story-sleeve{height:30svh;min-height:144px}.story-sleeve img{right:0;bottom:-70%;height:170%}.story-rank{width:min(29vw,21svh);border-width:4px;top:10%;left:12%}
-  .story-sleeve.is-clear img{top:2%;right:-18%;height:205%}
-  [data-rank=S] .story-sleeve.is-clear img{top:-5%;right:-11%;height:205%}
-  .story-rank small{font-size:15px}.story-rank b{font-size:64px}
-  .story-report>section{padding:24px 6%;width:100%}.story-kicker{font-size:20px}.story-report h1{font-size:55px;margin:12px 0}
-  .story-total{font-size:70px}.story-total small{font-size:21px}.story-report p{font-size:17px;margin:18px 0}.story-actions{flex-wrap:wrap;gap:8px}
-  .story-roll{top:auto;width:90%;height:32%;bottom:12%;padding:0 14px}.story-roll section{padding:25px 0}.story-roll h2{font-size:28px}.story-roll p{font-size:17px}
-  .story-goodbye img{width:80%}.story-goodbye h1{font-size:40px}
-}
-
 .story-play .concert-marquee b{display:none}

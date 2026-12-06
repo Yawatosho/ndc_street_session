@@ -73,33 +73,6 @@
 .round-controls [data-action=skip-call] b { margin-left: 6px; font-size: 23px }
 .round-controls .sound-button { border: 0 }
 
-@media (width <= 700px) and (orientation: portrait) {
-  #app.screen-intro { inset: 0; width: auto; height: auto; transform: none }
-  .round-poster::before { clip-path: polygon(63% 0,100% 0,100% 75%,13% 75%) }
-  .round-venue { background-position: 52% center }
-  .round-platter { --disc-size: min(116vw,65dvh); right: -18%; top: 5% }
-  .round-portrait { inset: 5% -6% 10% 24%; filter: drop-shadow(2px 1px var(--round-paper)) drop-shadow(-2px -1px var(--round-paper)) }
-  .round-portrait img { width: auto; height: 96%; margin-left: auto }
-  .round-copy { left: 5%; top: auto; bottom: max(16%,77px) }
-  .round-copy::before {
-    content: ''; position: absolute; z-index: -1; inset: -17% -9% -28% -16%;
-    background: var(--round-ink);
-    clip-path: polygon(0 21%,79% 1%,75% 9%,98% 7%,92% 19%,100% 14%,91% 91%,0 100%);
-  }
-  .round-mode { margin-left: 3px; border-width: 5px; padding: 3px 8px; font-size: clamp(15px,4vw,27px) }
-  .round-title { font-size: min(16vw,11dvh); margin: 2px 0 8px; text-shadow: 2px 2px var(--round-ink) }
-  .round-title b { text-shadow: 2px 2px var(--round-ink),4px 4px var(--orange) }
-  .round-cue { margin-left: 3px; padding: 2px 20px 5px 9px; font-size: min(9.6vw,6.5dvh); filter: drop-shadow(2px 3px var(--round-ink)) }
-  .round-footer { min-height: 57px; padding: 4px 4% max(4px,env(safe-area-inset-bottom)); gap: 6px; border-width: 2px }
-  .round-track { gap: 6px; font-size: clamp(15px,4.5vw,24px) }
-  .round-track i { width: 20px; border-width: 1px; flex-shrink: 0 }
-  .round-controls { gap: 3px; flex-shrink: 0 }
-  .round-controls button { min-height: 44px; padding: 3px 5px; font-size: 12px }
-  .round-controls .sound-button { gap: 3px }
-  .round-controls [data-action=skip-call] { border: 0 }
-  .round-controls [data-action=skip-call] b { font-size: 16px; margin-left: 0 }
-}
-
 @keyframes sleeve-peel { from { transform: translateX(0) skewX(-17deg) } to { transform: translateX(var(--peel,112%)) skewX(-17deg) } }
 @keyframes print-in { from { translate: -28px 9px; opacity: .45 } to { translate: 0 0; opacity: 1 } }
 @keyframes ink-reveal { from { clip-path: inset(0 100% 0 0) } to { clip-path: inset(0) } }
