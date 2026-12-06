@@ -28,7 +28,7 @@
 .story-scene,.outfit-reveal{--cast-width:1555px;--eye-line:33%}
 .story-actor{position:absolute;top:var(--eye-line);height:auto;width:var(--cast-width);max-width:none;
   transform:translate(-50%,var(--eye-offset));filter:brightness(.75) saturate(.8);transition:filter .17s}
-.story-actor.detective{left:28%;--eye-offset:-16%}
+.story-actor.detective{left:28%;top:calc(var(--eye-line) + 15px);width:calc(var(--cast-width)*.86);--eye-offset:-16%}
 .story-actor.librarian{left:72%;width:calc(var(--cast-width)*.46);--eye-offset:-14%}
 .story-actor[src*="regular_"],.story-actor[src*="librarian_cool"]{width:var(--cast-width);--eye-offset:-10%}
 .story-actor.detective[src*="regular_"]{--eye-offset:-12%}
