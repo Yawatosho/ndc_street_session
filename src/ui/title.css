@@ -44,11 +44,14 @@
 .cover-mode span { font: 700 .86em/1 Arial,sans-serif }
 .cover-mode:hover:after,.cover-mode:focus-visible:after { background: var(--cover-lime) }
 .cover-rail {
-  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 14px;
   padding: 0 var(--cover-edge) 0px;
   background: var(--cover-ink); border-top: 3px solid var(--cover-lime); color: var(--cover-paper);
 }
 .cover-links,.cover-utilities { display: flex; align-items: center; gap: 38px }
+.cover-utilities { justify-self: end }
+.cover-maker { margin: 0; font-size: 19.2px; white-space: nowrap }
+.cover-maker a { margin-inline-start: .35em; color: var(--cover-lime); text-underline-offset: .2em }
 .cover-links button,.cover-utilities button {
   min-height: 46px; display: inline-flex; align-items: center; justify-content: center;
   gap: .55em; padding: 4px; color: inherit; background: transparent; border: 0;

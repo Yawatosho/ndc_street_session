@@ -80,7 +80,13 @@
 .gear-tile[aria-pressed=true] { border-color: var(--ink); background: var(--accent); box-shadow: 3px 4px var(--ink) }
 .gear-tile[aria-pressed=true] .tile-check { opacity: 1 }
 .gear-tile[aria-pressed=true] .tile-label small { background: var(--ink); color: var(--paper) }
-.gear-tile:hover img,.gear-tile:focus-visible img { transform: scale(1.055) rotate(-3deg) }
+.gear-tile:focus-visible img { transform: scale(1.055) rotate(-3deg) }
+@media (hover: hover) {
+  .gear-tile:hover img { transform: scale(1.055) rotate(-3deg) }
+}
+.gear-room[data-touch] :is(.gear-tile,.gear-none,.gear-tile img) { transition: none }
+.gear-room[data-touch] .gear-tile img { transform: none }
+.gear-room[data-touch] .gear-hero { animation: none }
 .gear-tile:focus-visible { outline-offset: -5px }
 .gear-dock { display: flex; align-items: center; gap: 28px; padding: 0 50px; background: var(--ink); color: var(--paper); border-top: 5px solid var(--orange) }
 .gear-back,.gear-utilities .sound-button { background: transparent; color: var(--paper); min-height: 48px; border: 0; font-size: 19px }

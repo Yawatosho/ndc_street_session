@@ -1,12 +1,13 @@
-import {GEAR,gearItem} from '../config/gear.js?v=3a349e1b61d0389b';
-import {ASSETS} from '../config/assets.js?v=3a349e1b61d0389b';
+import {GEAR,gearItem} from '../config/gear.js?v=6cf9ed3ab960f739';
+import {ASSETS} from '../config/assets.js?v=6cf9ed3ab960f739';
 
 const slotNames={knowledge:'KNOWLEDGE GEAR',boost:'BOOST GEAR'};
 const slotHints={knowledge:'出題分野を選ぶ',boost:'プレイ効果を選ぶ'};
+const tapSlop=12;
 
 function rack(slot){
   const tiles=GEAR[slot].map(item=>`<button type="button" class="gear-tile" data-slot="${slot}" data-item="${item.id}" aria-label="${item.name}、${item.label}。 ${item.detail}">
-    <img src="${item.image}" alt="" draggable="false">
+    <img src="${item.thumbnail}" alt="" draggable="false" decoding="async">
     <span class="tile-label">${item.tag?`<small>${item.tag}</small>`:''}${item.label}</span>
     <i class="tile-check" aria-hidden="true">✓</i>
   </button>`).join('');
@@ -20,7 +21,7 @@ function preview(slot,item){
   const tag=item?(item.tag?item.tag+' ／ '+item.label:item.label):slotNames[slot];
   return `<div class="gear-display" data-preview-slot="${slot}">
     <div class="gear-vinyl" aria-hidden="true"></div>
-    <img class="gear-hero ${item?'':'unequipped'}" src="${item?.image??ASSETS.arcade.detective.focus}" alt="">
+    <img class="gear-hero ${item?'':'unequipped'}" src="${item?.thumbnail??ASSETS.arcade.detective.focus}" alt="">
     <div class="gear-caption"><span>${tag}</span><h2>${item?.name??'装備なし'}</h2>
     <p>${item?.detail??(slot==='knowledge'?'通常の出題バランスでプレイ。':'追加効果を付けずにプレイ。')}</p></div>
   </div>`;
@@ -42,12 +43,22 @@ export function mountGearSelect(root,{loadout,utilities,selectSound,onNext}){
       <div class="gear-utilities">${utilities}</div>
     </footer></div>`;
   const room=root.querySelector('.gear-room'),feature=room.querySelector('.gear-feature');
+  const touchButtons=new WeakSet();
   let previewKey;
+  let touch;
   function show(slot,id){
     const key=slot+'-'+id;
     if(key===previewKey)return;
     previewKey=key;
-    feature.innerHTML=preview(slot,gearItem(slot,id));
+    const item=gearItem(slot,id);
+    feature.innerHTML=preview(slot,item);
+    if(!item)return;
+    const hero=feature.querySelector('.gear-hero'),art=new Image();
+    art.fetchPriority='high';
+    art.src=item.image;
+    art.decode().then(()=>{
+      if(hero.isConnected)hero.src=art.src;
+    },()=>{});
   }
   function update(){
     room.querySelectorAll('[data-item]').forEach(button=>{
@@ -58,13 +69,54 @@ export function mountGearSelect(root,{loadout,utilities,selectSound,onNext}){
       return `<span><small>${slotNames[slot]}</small><b>${item?.name??'装備なし'}</b></span>`;
     }).join('');
   }
-  const inspect=e=>{
-    const button=e.target.closest('[data-item]');
+  function choose(button){
+    const {slot,item}=button.dataset;
+    const next=item||null;
+    const changed=draft[slot]!==next;
+    if(changed){
+      draft[slot]=next;
+      update();
+    }
+    show(slot,item);
+    if(changed)selectSound();
+  }
+  function inspect(button){
     if(button)show(button.dataset.slot,button.dataset.item);
-  };
-  room.addEventListener('pointerover',inspect);
-  room.addEventListener('focusin',inspect);
+  }
+  room.addEventListener('pointerover',e=>{
+    if(e.pointerType==='mouse')inspect(e.target.closest('button[data-item]'));
+  });
+  room.addEventListener('focusin',e=>{
+    if(!room.hasAttribute('data-touch'))inspect(e.target.closest('button[data-item]:focus-visible'));
+  });
+  room.addEventListener('pointerdown',e=>{
+    const button=e.target.closest('button[data-item]');
+    const isTouch=e.pointerType==='touch';
+    room.toggleAttribute('data-touch',isTouch);
+    if(!isTouch){
+      if(button)touchButtons.delete(button);
+      return;
+    }
+    if(button)touchButtons.add(button);
+    touch=button&&e.isPrimary?{id:e.pointerId,button,x:e.clientX,y:e.clientY}:null;
+  });
+  const moved=e=>Math.hypot(e.clientX-touch.x,e.clientY-touch.y)>tapSlop;
+  room.addEventListener('pointermove',e=>{
+    if(touch?.id===e.pointerId&&moved(e))touch=null;
+  });
+  room.addEventListener('pointercancel',e=>{
+    if(touch?.id===e.pointerId)touch=null;
+  });
+  room.addEventListener('pointerup',e=>{
+    if(touch?.id!==e.pointerId)return;
+    const {button}=touch;
+    const over=room.ownerDocument.elementFromPoint(e.clientX,e.clientY)?.closest('button[data-item]');
+    const tap=over===button&&!moved(e);
+    touch=null;
+    if(tap)choose(button);
+  });
   room.addEventListener('keydown',e=>{
+    room.removeAttribute('data-touch');
     const tile=e.target.closest('.gear-tile');
     if(!tile)return;
     const tiles=[...tile.parentElement.children],index=tiles.indexOf(tile);
@@ -77,10 +129,9 @@ export function mountGearSelect(root,{loadout,utilities,selectSound,onNext}){
     const button=e.target.closest('button');
     if(!button)return;
     if(button.hasAttribute('data-item')){
-      const {slot,item}=button.dataset;
-      show(slot,item);
-      if(draft[slot]===(item||null))return;
-      draft[slot]=item||null;update();selectSound();
+      // Touch was handled on release. Older Safari can still send a MouseEvent here.
+      if(e.pointerType==='touch'||(e.detail&&touchButtons.has(button)))return;
+      choose(button);
     }else if(button.dataset.action==='select-music'){
       onNext({...draft});
     }

@@ -1,23 +1,23 @@
-import {mountSessionHud} from './session-hud.js?v=3a349e1b61d0389b';
-import {createStory} from './story.js?v=3a349e1b61d0389b';
-import {StorySession,StoryGenerator,stages,LENGTH,TARGET} from '../game/story.js?v=3a349e1b61d0389b';
-import {warmTakeoverArt,takeoverMeter,updateTakeoverMeter,mountTakeoverCall,concertStage,showTakeoverGain} from './takeover.js?v=3a349e1b61d0389b';
-import {bindAnswerDrag} from './answer-drag.js?v=3a349e1b61d0389b';
-import {fullscreenButton,toggleFullscreen,portraitTouch} from './viewport.js?v=3a349e1b61d0389b';
-import {RULESET} from '../config/rules.js?v=3a349e1b61d0389b';
-import {ASSETS} from '../config/assets.js?v=3a349e1b61d0389b';
-import {createCatalog} from '../data/model.js?v=3a349e1b61d0389b';
-import {QuestionGenerator,seededRandom} from '../questions/generator.js?v=3a349e1b61d0389b';
-import {Session} from '../game/session.js?v=3a349e1b61d0389b';
-import {readRecords,saveResult,PREVIOUS_RULESET_VERSIONS} from '../storage/records.js?v=3a349e1b61d0389b';
-import {TRACKS,trackById} from '../config/music.js?v=3a349e1b61d0389b';
-import {gearItem,readLoadout,saveLoadout} from '../config/gear.js?v=3a349e1b61d0389b';
-import {mountGearSelect} from './gear-select.js?v=3a349e1b61d0389b';
-import {mountMusicSelect,vinylDisc} from './music-select.js?v=3a349e1b61d0389b';
-import {AudioDirector} from '../effects/audio.js?v=3a349e1b61d0389b';
-import {carryRecord,mountRoundCall} from './round-call.js?v=3a349e1b61d0389b';
-import {debug} from './dev-tools.js?v=3a349e1b61d0389b';
-import {createSceneClock} from './scene-clock.js?v=3a349e1b61d0389b';
+import {mountSessionHud} from './session-hud.js?v=6cf9ed3ab960f739';
+import {createStory} from './story.js?v=6cf9ed3ab960f739';
+import {StorySession,StoryGenerator,stages,LENGTH,TARGET} from '../game/story.js?v=6cf9ed3ab960f739';
+import {warmTakeoverArt,takeoverMeter,updateTakeoverMeter,mountTakeoverCall,concertStage,showTakeoverGain} from './takeover.js?v=6cf9ed3ab960f739';
+import {bindAnswerDrag} from './answer-drag.js?v=6cf9ed3ab960f739';
+import {fullscreenButton,toggleFullscreen,portraitTouch} from './viewport.js?v=6cf9ed3ab960f739';
+import {RULESET} from '../config/rules.js?v=6cf9ed3ab960f739';
+import {ASSETS} from '../config/assets.js?v=6cf9ed3ab960f739';
+import {createCatalog} from '../data/model.js?v=6cf9ed3ab960f739';
+import {QuestionGenerator,seededRandom} from '../questions/generator.js?v=6cf9ed3ab960f739';
+import {Session} from '../game/session.js?v=6cf9ed3ab960f739';
+import {readRecords,saveResult,PREVIOUS_RULESET_VERSIONS} from '../storage/records.js?v=6cf9ed3ab960f739';
+import {TRACKS,trackById} from '../config/music.js?v=6cf9ed3ab960f739';
+import {gearItem,readLoadout,saveLoadout} from '../config/gear.js?v=6cf9ed3ab960f739';
+import {mountGearSelect} from './gear-select.js?v=6cf9ed3ab960f739';
+import {mountMusicSelect,vinylDisc} from './music-select.js?v=6cf9ed3ab960f739';
+import {AudioDirector} from '../effects/audio.js?v=6cf9ed3ab960f739';
+import {carryRecord,mountRoundCall} from './round-call.js?v=6cf9ed3ab960f739';
+import {debug} from './dev-tools.js?v=6cf9ed3ab960f739';
+import {createSceneClock} from './scene-clock.js?v=6cf9ed3ab960f739';
 
 const root=document.querySelector('#app');
 const storage={getItem:k=>{try{return localStorage.getItem(k);}catch{return null;}},setItem:(k,v)=>localStorage.setItem(k,v)};
@@ -147,6 +147,7 @@ function title(){
       <button data-action="rules">${arcadeIcon('librarian')}遊び方</button>
       <button data-action="options"><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 7h6m5 0h5M3 15h10m5 0h1"/><circle cx="11" cy="7" r="2.5"/><circle cx="15" cy="15" r="2.5"/></svg>設定</button>
     </nav>
+    <p class="cover-maker">作成：やわらか図書館学 <a href="https://yawatosho.github.io/">YAWATOSHO GAMES</a></p>
     <div class="cover-utilities">
       ${records.bestScore>0?`<span class="cover-best">HI-SCORE <b>${fmt(records.bestScore)}</b></span>`:''}
       <button class="cover-credit" data-action="credits" aria-label="NDC新訂9版のデータとクレジット">NDC 新訂9版</button>
@@ -206,8 +207,6 @@ async function selectionVoice(name){
 function selectGear(draft=loadout,cue='menu_open'){
   if(screen!=='gear'&&screen!=='music')selectionVoices.clear();
   setScreen('gear');
-  const art=ASSETS.arcade;
-  for(const url of [...Object.values(art.detective),art.librarian.normal,art.librarian.happy,...Object.values(art.reactions)])preparePortrait(url);
   audio.event(cue);
   mountGearSelect(root,{
     loadout:draft,utilities:soundButton()+fullscreenButton(),
@@ -231,6 +230,8 @@ function selectMusic(draft){
       audio.start();
       setScreen('intro');
       session=null;
+      const art=ASSETS.arcade;
+      for(const url of [...Object.values(art.detective),art.librarian.normal,art.librarian.happy,...Object.values(art.reactions)])preparePortrait(url);
       disposeCall=mountRoundCall(root,{clock,
         track:trackById(settings.track),recordRect,soundButton:soundButton(),
         onCue:name=>audio.event(name),onComplete:()=>start(),
@@ -855,7 +856,7 @@ function scheduleFrame(){
   });
 }
 try{
-  const response=await fetch(new URL('../data/ndc9.json?v=3a349e1b61d0389b',import.meta.url));if(!response.ok)throw new Error('NDCデータの読み込みに失敗しました');
+  const response=await fetch(new URL('../data/ndc9.json?v=6cf9ed3ab960f739',import.meta.url));if(!response.ok)throw new Error('NDCデータの読み込みに失敗しました');
   const data=await response.json();metadata=data.metadata;catalog=createCatalog(data.entries);title();
   // QA controls are only available on localhost with an explicit query; never on Pages.
   if(debug&&new URLSearchParams(location.search).has('qa'))window.__NDC_QA={get session(){return session;},get question(){return session?.question;},start:(type,level)=>start(type,level),expire:()=>{session.anchor=performance.now()-session.remainingMs;},setRemaining:ms=>{session.remainingMs=ms;session.anchor=performance.now();},seed:n=>{generator.rng=seededRandom(n);},refreshHud:()=>hud.update(),get connections(){return {...connections};}};

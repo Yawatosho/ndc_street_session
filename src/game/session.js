@@ -1,6 +1,6 @@
-import {RULESET,scoreForCorrect,timeFactor} from '../config/rules.js?v=3a349e1b61d0389b';
-import {cleanLoadout,gearItem} from '../config/gear.js?v=3a349e1b61d0389b';
-import {judge} from '../questions/generator.js?v=3a349e1b61d0389b';
+import {RULESET,scoreForCorrect,timeFactor} from '../config/rules.js?v=6cf9ed3ab960f739';
+import {cleanLoadout,gearItem} from '../config/gear.js?v=6cf9ed3ab960f739';
+import {judge} from '../questions/generator.js?v=6cf9ed3ab960f739';
 export class Session {
   constructor(emit=()=>{},loadout=null) {
     this.loadout=cleanLoadout(loadout);
