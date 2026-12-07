@@ -1,4 +1,4 @@
-import {RULESET} from '../config/rules.js?v=89974a429020793c';
+import {RULESET} from '../config/rules.js?v=3a349e1b61d0389b';
 
 const rules=RULESET.takeover;
 const art=new URL('../../assets/characters/takeover.webp',import.meta.url).href;

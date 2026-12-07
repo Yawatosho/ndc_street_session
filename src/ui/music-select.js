@@ -1,5 +1,5 @@
-import {ASSETS} from '../config/assets.js?v=89974a429020793c';
-import {TRACKS} from '../config/music.js?v=89974a429020793c';
+import {ASSETS} from '../config/assets.js?v=3a349e1b61d0389b';
+import {TRACKS} from '../config/music.js?v=3a349e1b61d0389b';
 
 export function vinylDisc(track){
   return `<span class="vinyl-disc" aria-hidden="true"><span class="vinyl-label"><img src="${track.artwork}" alt="" draggable="false"></span></span>`;

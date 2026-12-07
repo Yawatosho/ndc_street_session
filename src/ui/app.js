@@ -1,23 +1,23 @@
-import {mountSessionHud} from './session-hud.js?v=89974a429020793c';
-import {createStory} from './story.js?v=89974a429020793c';
-import {StorySession,StoryGenerator,stages,LENGTH,TARGET} from '../game/story.js?v=89974a429020793c';
-import {warmTakeoverArt,takeoverMeter,updateTakeoverMeter,mountTakeoverCall,concertStage,showTakeoverGain} from './takeover.js?v=89974a429020793c';
-import {bindAnswerDrag} from './answer-drag.js?v=89974a429020793c';
-import {fullscreenButton,toggleFullscreen,portraitTouch} from './viewport.js?v=89974a429020793c';
-import {RULESET} from '../config/rules.js?v=89974a429020793c';
-import {ASSETS} from '../config/assets.js?v=89974a429020793c';
-import {createCatalog} from '../data/model.js?v=89974a429020793c';
-import {QuestionGenerator,seededRandom} from '../questions/generator.js?v=89974a429020793c';
-import {Session} from '../game/session.js?v=89974a429020793c';
-import {readRecords,saveResult,PREVIOUS_RULESET_VERSIONS} from '../storage/records.js?v=89974a429020793c';
-import {TRACKS,trackById} from '../config/music.js?v=89974a429020793c';
-import {gearItem,readLoadout,saveLoadout} from '../config/gear.js?v=89974a429020793c';
-import {mountGearSelect} from './gear-select.js?v=89974a429020793c';
-import {mountMusicSelect,vinylDisc} from './music-select.js?v=89974a429020793c';
-import {AudioDirector} from '../effects/audio.js?v=89974a429020793c';
-import {carryRecord,mountRoundCall} from './round-call.js?v=89974a429020793c';
-import {debug} from './dev-tools.js?v=89974a429020793c';
-import {createSceneClock} from './scene-clock.js?v=89974a429020793c';
+import {mountSessionHud} from './session-hud.js?v=3a349e1b61d0389b';
+import {createStory} from './story.js?v=3a349e1b61d0389b';
+import {StorySession,StoryGenerator,stages,LENGTH,TARGET} from '../game/story.js?v=3a349e1b61d0389b';
+import {warmTakeoverArt,takeoverMeter,updateTakeoverMeter,mountTakeoverCall,concertStage,showTakeoverGain} from './takeover.js?v=3a349e1b61d0389b';
+import {bindAnswerDrag} from './answer-drag.js?v=3a349e1b61d0389b';
+import {fullscreenButton,toggleFullscreen,portraitTouch} from './viewport.js?v=3a349e1b61d0389b';
+import {RULESET} from '../config/rules.js?v=3a349e1b61d0389b';
+import {ASSETS} from '../config/assets.js?v=3a349e1b61d0389b';
+import {createCatalog} from '../data/model.js?v=3a349e1b61d0389b';
+import {QuestionGenerator,seededRandom} from '../questions/generator.js?v=3a349e1b61d0389b';
+import {Session} from '../game/session.js?v=3a349e1b61d0389b';
+import {readRecords,saveResult,PREVIOUS_RULESET_VERSIONS} from '../storage/records.js?v=3a349e1b61d0389b';
+import {TRACKS,trackById} from '../config/music.js?v=3a349e1b61d0389b';
+import {gearItem,readLoadout,saveLoadout} from '../config/gear.js?v=3a349e1b61d0389b';
+import {mountGearSelect} from './gear-select.js?v=3a349e1b61d0389b';
+import {mountMusicSelect,vinylDisc} from './music-select.js?v=3a349e1b61d0389b';
+import {AudioDirector} from '../effects/audio.js?v=3a349e1b61d0389b';
+import {carryRecord,mountRoundCall} from './round-call.js?v=3a349e1b61d0389b';
+import {debug} from './dev-tools.js?v=3a349e1b61d0389b';
+import {createSceneClock} from './scene-clock.js?v=3a349e1b61d0389b';
 
 const root=document.querySelector('#app');
 const storage={getItem:k=>{try{return localStorage.getItem(k);}catch{return null;}},setItem:(k,v)=>localStorage.setItem(k,v)};
@@ -347,7 +347,7 @@ function nextQuestion(forcedType){
     root.removeAttribute('data-combo-hit');
     root.querySelector('.hud-change')?.remove();
     if(!inStoryGame())updateTakeoverMeter(root,session);
-    else if(session.questionNumber>=LENGTH-1)audio.warmCues('timeout_call');
+    else if(session.questionNumber>=LENGTH-1)audio.warmCues('correct','incorrect','timeout_call');
     renderQuestion();
     document.querySelector('.question-sheet').classList.add('fresh-question');
     // The visible DOM is committed before the monotonic answering clock begins.
@@ -559,18 +559,23 @@ function submit(answer,event){
     clearTakeoverGain();
     disposeTakeoverGain=showTakeoverGain(root,clock,outcome.gain,session.combo,event?.detail>0?event:null);
   }
-  if(outcome.bonus){
+  let finalVoiceSeconds;
+  if(storyResult){
+    finalVoiceSeconds=audio.event(cue,{combo:session.combo,finalStoryAnswer:true,effects:false});
+  }else if(outcome.bonus){
     audio.event(cue,{combo:session.combo,voice:false,takeover:true});
-    if(!storyResult&&outcome.correct&&audio.manifest.voices['takeover_combo_'+outcome.takeoverCombo])audio.event('takeover_combo',{combo:outcome.takeoverCombo});
+    if(outcome.correct&&audio.manifest.voices['takeover_combo_'+outcome.takeoverCombo])audio.event('takeover_combo',{combo:outcome.takeoverCombo});
   }
-  else if(!storyResult)audio.event(cue,{combo:session.combo,levelUp:outcome.levelUp,effects:false});
+  else audio.event(cue,{combo:session.combo,levelUp:outcome.levelUp,effects:false});
+  const feedbackMs=storyResult
+    ?Math.max(RULESET.feedbackMs,(finalVoiceSeconds??0)*1000+100)
+    :outcome.bonus?RULESET.takeover.feedbackMs:RULESET.feedbackMs;
   const token=run;
   cancelTransition=clock.after(()=>{
     if(token!==run||screen!=='game')return;
     if(session.state==='finished'){
       if(storyResult){
-        audio.stop();audio.clear();
-        finishCall('SESSION FINISH!',()=>story.result(storyResult));
+        finishCall('SESSION FINISH!',()=>story.result(storyResult),{keepMusic:true});
       }else finish();
       return;
     }
@@ -579,7 +584,7 @@ function submit(answer,event){
       audio.endTakeover(outcome.takeoverPerfect);
     }
     nextQuestion();
-  },outcome.bonus&&!storyResult?RULESET.takeover.feedbackMs:RULESET.feedbackMs);
+  },feedbackMs);
 }
 function startTakeover(storyIndex){
   const fromDialogue=storyIndex!==undefined;
@@ -623,7 +628,7 @@ function finish(){
   records=saved.records;
   finishCall('TIME’S UP!',()=>showResult(saved));
 }
-function finishCall(label,onComplete){
+function finishCall(label,onComplete,{keepMusic=false}={}){
   clearTakeoverGain();
   screen='timeout';
   for(const child of root.children)child.inert=true;
@@ -634,8 +639,14 @@ function finishCall(label,onComplete){
   root.append(call);
   cancelTransition=clock.after(()=>{
     call.classList.add('on-air');
-    audio.event('timeout_call',{effects:false});
-    cancelTransition=clock.after(onComplete,2100);
+    const voiceSeconds=audio.event('timeout_call',{effects:false});
+    if(keepMusic){
+      const fadeMs=360;
+      cancelTransition=clock.after(()=>{
+        audio.fadeStoryMusic();
+        cancelTransition=clock.after(onComplete,fadeMs);
+      },Math.max(2100-fadeMs,(voiceSeconds??0)*1000));
+    }else cancelTransition=clock.after(onComplete,2100);
   },0);
 }
 function showResult({newRecord,saved,debug=false}){
@@ -844,7 +855,7 @@ function scheduleFrame(){
   });
 }
 try{
-  const response=await fetch(new URL('../data/ndc9.json?v=89974a429020793c',import.meta.url));if(!response.ok)throw new Error('NDCデータの読み込みに失敗しました');
+  const response=await fetch(new URL('../data/ndc9.json?v=3a349e1b61d0389b',import.meta.url));if(!response.ok)throw new Error('NDCデータの読み込みに失敗しました');
   const data=await response.json();metadata=data.metadata;catalog=createCatalog(data.entries);title();
   // QA controls are only available on localhost with an explicit query; never on Pages.
   if(debug&&new URLSearchParams(location.search).has('qa'))window.__NDC_QA={get session(){return session;},get question(){return session?.question;},start:(type,level)=>start(type,level),expire:()=>{session.anchor=performance.now()-session.remainingMs;},setRemaining:ms=>{session.remainingMs=ms;session.anchor=performance.now();},seed:n=>{generator.rng=seededRandom(n);},refreshHud:()=>hud.update(),get connections(){return {...connections};}};

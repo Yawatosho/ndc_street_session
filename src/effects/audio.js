@@ -1,7 +1,7 @@
-import {ASSETS} from '../config/assets.js?v=89974a429020793c';
-import {trackById} from '../config/music.js?v=89974a429020793c';
-import {createKit, createPhrase} from './kit.js?v=89974a429020793c';
-import {cues} from './cues.js?v=89974a429020793c';
+import {ASSETS} from '../config/assets.js?v=3a349e1b61d0389b';
+import {trackById} from '../config/music.js?v=3a349e1b61d0389b';
+import {createKit, createPhrase} from './kit.js?v=3a349e1b61d0389b';
+import {cues} from './cues.js?v=3a349e1b61d0389b';
 
 const interfaceCues = new Set(['menu_open', 'menu_back', 'gear_select', 'gear_lock', 'record_flip', 'transport', 'input_on', 'input_off', 'link']);
 const voicePriority = {takeover_intro:5, takeover_combo:5, takeover_perfect:5, takeover_end:5, timeout_call: 5, correct: 3, incorrect: 3, time_low: 2, gear_select_intro: 3, music_select_intro: 3, round_ready: 3, session_start: 3, level_up: 3, combo_milestone: 4, session_end: 4, new_record: 5};
@@ -340,11 +340,13 @@ export class AudioDirector {
     });
     this.voice = voice;
     this.duck(true);
-    voice.sample(this.buffers.get(path), .85);
+    const buffer = this.buffers.get(path);
+    voice.sample(buffer, .85);
+    return buffer.duration;
   }
 
   event(name, detail = {}) {
-    const suppressed = this.takeoverPhase === 'play' && ['correct','incorrect','question_start'].includes(name);
+    const suppressed = this.takeoverPhase === 'play' && !detail.finalStoryAnswer && ['correct','incorrect','question_start'].includes(name);
     const hasVoice = !suppressed && detail.voice !== false && (voicePriority[name] || this.manifest.voices?.[name]);
     if ((!cues[name] && !hasVoice) || this.settings.muted || !this.settings.seVolume || this.suspended || document.hidden || !this.context) return;
     if (this.context.state !== 'running') {
@@ -362,7 +364,7 @@ export class AudioDirector {
           this.lanes.delete(lane);
         }
       }
-      if (hasVoice) this.speak(name, detail);
+      if (hasVoice) return this.speak(name, detail);
       return;
     }
     const now = this.context.currentTime;
@@ -392,6 +394,6 @@ export class AudioDirector {
     const sample = takeoverSample || this.buffers.get(variant) || this.buffers.get(effects[name]);
     if (sample) phrase.sample(sample, takeoverSample ? 1 : input ? .20 : .40);
     else cues[name](phrase, this.hz, this.grid, detail);
-    if (hasVoice) this.speak(name, detail);
+    if (hasVoice) return this.speak(name, detail);
   }
 }
