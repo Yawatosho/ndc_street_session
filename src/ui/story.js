@@ -1,6 +1,6 @@
-import {ASSETS,voiceAsset} from '../config/assets.js?v=6cf9ed3ab960f739';
-import {scenes} from '../config/story-lines.js?v=6cf9ed3ab960f739';
-import {stages,LENGTH,TARGET,rank,unlocked,loadProgress,saveKey} from '../game/story.js?v=6cf9ed3ab960f739';
+import {ASSETS,voiceAsset} from '../config/assets.js?v=93196439e6d7aad6';
+import {scenes} from '../config/story-lines.js?v=93196439e6d7aad6';
+import {stages,LENGTH,TARGET,rank,unlocked,loadProgress,saveKey} from '../game/story.js?v=93196439e6d7aad6';
 
 const asset=path=>new URL('../../assets/'+path,import.meta.url).href;
 const actors={detective:'探偵さん',librarian:'司書さん'};
@@ -14,6 +14,11 @@ const poses={
   detective:{...art.detective,happy:art.reactions.detective_correct,cool:art.takeover.detective.cool},
   librarian:{...art.librarian,cool:art.takeover.librarian.cool},
 };
+const outfitArt=[
+  [asset('story/detective_street_cool.webp'),'story-actor detective speaking','ストリート衣装の探偵さん'],
+  [poses.librarian.happy,'story-actor librarian speaking','ストリート衣装の司書さん'],
+  [ASSETS.titleLogo,'outfit-logo','NDC STREET SESSION'],
+];
 const creditItems=[
   ['NDC DATA','日本図書館協会／','NDC新訂9版 Linked Data ／ CC BY／'],
   ['ART','ChatGPT'],
@@ -39,7 +44,7 @@ const resultVoices={
 
 export function createStory({clock,root,storage,audio,setScreen,startGame,title,utilities}){
   const progress=loadProgress(storage);
-  let index=0,line=0,scene=0,phase='',cleanup=()=>{};
+  let index=0,line=0,scene=0,phase='',cleanup=()=>{},outfitReady,outfitMusicReady;
   function refreshProgress(){
     const stored=loadProgress(storage);
     progress.seen ||= stored.seen;
@@ -52,8 +57,8 @@ export function createStory({clock,root,storage,audio,setScreen,startGame,title,
     try{storage.setItem(saveKey,JSON.stringify(progress));return true;}catch{return false;}
   }
   function dispose(){cleanup();cleanup=()=>{};phase='';}
-  function page(name,phaseName){
-    setScreen(name);phase=phaseName;root.dataset.day=index;
+  function page(name,phaseName,keepMusic=false){
+    setScreen(name,keepMusic);phase=phaseName;root.dataset.day=index;
   }
   function bar(text){return `<header class="story-bar"><b>STORY MODE</b><span>${text}</span><nav>${utilities()}${btn('home','TITLE')}</nav></header>`;}
   function select(){
@@ -68,9 +73,9 @@ export function createStory({clock,root,storage,audio,setScreen,startGame,title,
     if(who==='detective')return asset('story/detective_street_'+(streetDetective[pose]||streetDetective.normal)+'.webp');
     return poses[who][pose]||poses[who].normal;
   }
-  function demo(n){
+  function demo(n,keepMusic=false){
     scene=n;line=0;if(n>0&&n<6)index=n-1;
-    page('story-demo','demo');
+    page('story-demo','demo',keepMusic);
     const ending=n===6,opening=n===0;
     audio.storyMusic(ending?'ending':opening||index===4?'setting':stages[index].track,ending?.8:.46,!ending);
     if(n===stages.length)audio.warmTakeover();
@@ -82,6 +87,19 @@ export function createStory({clock,root,storage,audio,setScreen,startGame,title,
       <button class="story-line" data-story="advance" aria-description="次へ"><b></b><span aria-live="polite"></span><i aria-hidden="true">▸</i></button>
       <div class="story-transport">${btn('skip','SKIP »')}</div></main>`;
     paintLine();root.querySelector('.story-line').focus({preventScroll:true});
+    if(opening){
+      outfitMusicReady=audio.warmStoryMusic(stages[0].track);
+      outfitReady=Promise.all(outfitArt.map(async ([src,className,alt])=>{
+        const img=new Image();
+        img.className=className;img.alt=alt;img.src=src;
+        await img.decode();
+        return img;
+      })).catch(()=>null);
+      for(const src of [asset('story/detective_street_normal.webp'),poses.librarian.normal]){
+        const img=new Image();
+        img.src=src;
+      }
+    }
   }
   function paintLine(){
     const l=scenes[scene][line],box=root.querySelector('.story-line');
@@ -93,12 +111,39 @@ export function createStory({clock,root,storage,audio,setScreen,startGame,title,
     audio.storyLine(l.voice);
   }
   function costume(){
-    page('story-demo','costume');audio.storyMusic(stages[0].track,.7);audio.event('gear_lock');
-    root.innerHTML=`<div class="story-scenery"></div><div class="outfit-reveal">
-      <img class="story-actor detective speaking" src="${asset('story/detective_street_cool.webp')}" alt="ストリート衣装の探偵さん">
-      <img class="story-actor librarian speaking" src="${poses.librarian.happy}" alt="ストリート衣装の司書さん">
-      <img class="outfit-logo" src="${ASSETS.titleLogo}" alt="NDC STREET SESSION"></div>`;
-    cleanup=clock.after(()=>demo(1),950);
+    phase='transition';
+    let cancelled=false;
+    const timeout=clock.after(()=>demo(1),2500);
+    cleanup=()=>{cancelled=true;timeout();};
+    outfitReady.then(images=>{
+      if(cancelled)return;
+      if(!images){demo(1);return;}
+      timeout();
+      const fallback=clock.after(begin,1200);
+      cleanup=()=>{cancelled=true;fallback();};
+      outfitMusicReady.then(begin);
+      function begin(){
+        if(cancelled)return;
+        page('story-demo','transition');
+        const bgm=audio.bgm;
+        function reveal(){
+          cleanup();
+          phase='costume';
+          audio.event('gear_lock');
+          root.innerHTML='<div class="story-scenery"></div><div class="outfit-reveal"></div>';
+          root.querySelector('.outfit-reveal').append(...images);
+          cleanup=clock.after(()=>demo(1,true),950);
+        }
+        function onPlaying(){
+          if(bgm.currentSrc===audio.storySource&&!bgm.paused)reveal();
+        }
+        const wait=clock.after(()=>demo(1,true),4000);
+        bgm.addEventListener('playing',onPlaying);
+        cleanup=()=>{wait();bgm.removeEventListener('playing',onPlaying);};
+        audio.storyMusic(stages[0].track,.7,true,{fadeIn:false});
+        if(audio.settings.muted||!audio.settings.bgmVolume)reveal();
+      }
+    });
   }
   function complete({index,correctCount:score},{debug=false}={}){
     let saved=false;

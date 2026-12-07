@@ -1,6 +1,6 @@
-import {QuestionGenerator,judge,shuffle} from '../questions/generator.js?v=6cf9ed3ab960f739';
-import {DIFFICULTY_PROFILES} from '../config/rules.js?v=6cf9ed3ab960f739';
-import {questionCandidates} from '../questions/candidates.js?v=6cf9ed3ab960f739';
+import {QuestionGenerator,judge,shuffle} from '../questions/generator.js?v=93196439e6d7aad6';
+import {DIFFICULTY_PROFILES} from '../config/rules.js?v=93196439e6d7aad6';
+import {questionCandidates} from '../questions/candidates.js?v=93196439e6d7aad6';
 
 export const LENGTH=10, TARGET=7;
 const basic=['true_false','single_choice'];

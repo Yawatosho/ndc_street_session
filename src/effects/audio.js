@@ -1,7 +1,7 @@
-import {ASSETS} from '../config/assets.js?v=6cf9ed3ab960f739';
-import {trackById} from '../config/music.js?v=6cf9ed3ab960f739';
-import {createKit, createPhrase} from './kit.js?v=6cf9ed3ab960f739';
-import {cues} from './cues.js?v=6cf9ed3ab960f739';
+import {ASSETS} from '../config/assets.js?v=93196439e6d7aad6';
+import {trackById} from '../config/music.js?v=93196439e6d7aad6';
+import {createKit, createPhrase} from './kit.js?v=93196439e6d7aad6';
+import {cues} from './cues.js?v=93196439e6d7aad6';
 
 const interfaceCues = new Set(['menu_open', 'menu_back', 'gear_select', 'gear_lock', 'record_flip', 'transport', 'input_on', 'input_off', 'link']);
 const voicePriority = {takeover_intro:5, takeover_combo:5, takeover_perfect:5, takeover_end:5, timeout_call: 5, correct: 3, incorrect: 3, time_low: 2, gear_select_intro: 3, music_select_intro: 3, round_ready: 3, session_start: 3, level_up: 3, combo_milestone: 4, session_end: 4, new_record: 5};
@@ -29,6 +29,7 @@ export class AudioDirector {
     this.manifest = manifest;
     this.buffers = new Map();
     this.pendingLoads = new Map();
+    this.preparedStoryTracks = new Map();
     this.lanes = new Map();
     this.scene = 0;
     this.lastInput = -Infinity;
@@ -235,14 +236,28 @@ export class AudioDirector {
     this.event(perfect?'takeover_perfect':'takeover_end');
   }
 
-  storyMusic(id, level=1, loop=true) {
+  warmStoryMusic(id) {
+    if(this.settings.muted||!this.settings.bgmVolume)return Promise.resolve();
+    if(this.preparedStoryTracks.has(id))return Promise.resolve();
+    if(!this.storyMusicLoad){
+      this.storyMusicLoad=fetch(assetUrl('audio/'+id+'.mp3')).then(async response=>{
+        if(response.ok)this.preparedStoryTracks.set(id,URL.createObjectURL(await response.blob()));
+      }).catch(()=>{}).finally(()=>{this.storyMusicLoad=null;});
+    }
+    return this.storyMusicLoad;
+  }
+
+  storyMusic(id, level=1, loop=true, {fadeIn=true}={}) {
     this.playing=true;
-    this.storySource=assetUrl('audio/'+id+'.mp3');
+    if(this.storyTrack!==id||!this.storySource){
+      this.storySource=this.preparedStoryTracks.get(id)||assetUrl('audio/'+id+'.mp3');
+    }
+    this.storyTrack=id;
     this.storyLevel=level;
     this.bgm.loop=loop;
     if(this.music && this.bgm.src!==this.storySource){
       this.music.gain.cancelScheduledValues(this.context.currentTime);
-      this.music.gain.setValueAtTime(0,this.context.currentTime);
+      this.music.gain.setValueAtTime(fadeIn?0:this.settings.bgmVolume*level,this.context.currentTime);
     }
     this.update(this.settings);
   }
