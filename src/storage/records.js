@@ -1,4 +1,4 @@
-import {RULESET} from '../config/rules.js?v=93196439e6d7aad6';
+import {RULESET} from '../config/rules.js?v=32aa50d586f5da9f';
 const keyFor=version=>'ndc-street-session:records:'+version;
 export const RECORD_KEY=keyFor(RULESET.version);
 export const PREVIOUS_RULESET_VERSIONS=['0.4.1-ndc9','0.4.0-ndc9','0.3.0-ndc9'];

@@ -1,6 +1,6 @@
-import {ASSETS,voiceAsset} from '../config/assets.js?v=93196439e6d7aad6';
-import {scenes} from '../config/story-lines.js?v=93196439e6d7aad6';
-import {stages,LENGTH,TARGET,rank,unlocked,loadProgress,saveKey} from '../game/story.js?v=93196439e6d7aad6';
+import {ASSETS,voiceAsset} from '../config/assets.js?v=32aa50d586f5da9f';
+import {scenes} from '../config/story-lines.js?v=32aa50d586f5da9f';
+import {stages,LENGTH,TARGET,rank,unlocked,loadProgress,saveKey} from '../game/story.js?v=32aa50d586f5da9f';
 
 const asset=path=>new URL('../../assets/'+path,import.meta.url).href;
 const actors={detective:'探偵さん',librarian:'司書さん'};

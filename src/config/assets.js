@@ -12,7 +12,7 @@ const voiceVersions={
 export const voiceAsset=id=>'audio/voices/'+id+'.flac'+(voiceVersions[id]?'?v='+voiceVersions[id]:'');
 const voicePool=(...ids)=>ids.map(voiceAsset);
 export const ASSETS={
-  background:asset('backgrounds/library.svg'),keyvisual:refreshedArt('keyvisual.webp'),titleLogo:asset('logo.webp'),
+  background:asset('backgrounds/library.svg'),keyvisual:refreshedArt('keyvisual.webp'),keyvisualNormal:asset('keyvisual_normal.webp'),titleLogo:asset('logo.webp'),
   arcade:{
     background:asset('backgrounds/forecourt.webp'),wordmark:asset('arcade-wordmark.webp'),
     reactions:Object.fromEntries(['detective_correct','detective_miss','detective_combo','detective_hurry','librarian_correct','librarian_follow'].map(id=>[id,(id.startsWith('librarian_')?refreshedArt:asset)('characters/reactions/'+id+'.webp')])),

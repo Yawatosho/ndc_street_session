@@ -1,5 +1,5 @@
-import {GEAR,gearItem} from '../config/gear.js?v=93196439e6d7aad6';
-import {ASSETS} from '../config/assets.js?v=93196439e6d7aad6';
+import {GEAR,gearItem} from '../config/gear.js?v=32aa50d586f5da9f';
+import {ASSETS} from '../config/assets.js?v=32aa50d586f5da9f';
 
 const slotNames={knowledge:'KNOWLEDGE GEAR',boost:'BOOST GEAR'};
 const slotHints={knowledge:'出題分野を選ぶ',boost:'プレイ効果を選ぶ'};

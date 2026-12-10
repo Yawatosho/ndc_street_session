@@ -1,23 +1,23 @@
-import {mountSessionHud} from './session-hud.js?v=93196439e6d7aad6';
-import {createStory} from './story.js?v=93196439e6d7aad6';
-import {StorySession,StoryGenerator,stages,LENGTH,TARGET} from '../game/story.js?v=93196439e6d7aad6';
-import {warmTakeoverArt,takeoverMeter,updateTakeoverMeter,mountTakeoverCall,concertStage,showTakeoverGain} from './takeover.js?v=93196439e6d7aad6';
-import {bindAnswerDrag} from './answer-drag.js?v=93196439e6d7aad6';
-import {fullscreenButton,toggleFullscreen,portraitTouch} from './viewport.js?v=93196439e6d7aad6';
-import {RULESET} from '../config/rules.js?v=93196439e6d7aad6';
-import {ASSETS} from '../config/assets.js?v=93196439e6d7aad6';
-import {createCatalog} from '../data/model.js?v=93196439e6d7aad6';
-import {QuestionGenerator,seededRandom} from '../questions/generator.js?v=93196439e6d7aad6';
-import {Session} from '../game/session.js?v=93196439e6d7aad6';
-import {readRecords,saveResult,PREVIOUS_RULESET_VERSIONS} from '../storage/records.js?v=93196439e6d7aad6';
-import {TRACKS,trackById} from '../config/music.js?v=93196439e6d7aad6';
-import {gearItem,readLoadout,saveLoadout} from '../config/gear.js?v=93196439e6d7aad6';
-import {mountGearSelect} from './gear-select.js?v=93196439e6d7aad6';
-import {mountMusicSelect,vinylDisc} from './music-select.js?v=93196439e6d7aad6';
-import {AudioDirector} from '../effects/audio.js?v=93196439e6d7aad6';
-import {carryRecord,mountRoundCall} from './round-call.js?v=93196439e6d7aad6';
-import {debug} from './dev-tools.js?v=93196439e6d7aad6';
-import {createSceneClock} from './scene-clock.js?v=93196439e6d7aad6';
+import {mountSessionHud} from './session-hud.js?v=32aa50d586f5da9f';
+import {createStory} from './story.js?v=32aa50d586f5da9f';
+import {StorySession,StoryGenerator,stages,LENGTH,TARGET} from '../game/story.js?v=32aa50d586f5da9f';
+import {warmTakeoverArt,takeoverMeter,updateTakeoverMeter,mountTakeoverCall,concertStage,showTakeoverGain} from './takeover.js?v=32aa50d586f5da9f';
+import {bindAnswerDrag} from './answer-drag.js?v=32aa50d586f5da9f';
+import {fullscreenButton,toggleFullscreen,portraitTouch} from './viewport.js?v=32aa50d586f5da9f';
+import {RULESET} from '../config/rules.js?v=32aa50d586f5da9f';
+import {ASSETS} from '../config/assets.js?v=32aa50d586f5da9f';
+import {createCatalog} from '../data/model.js?v=32aa50d586f5da9f';
+import {QuestionGenerator,seededRandom} from '../questions/generator.js?v=32aa50d586f5da9f';
+import {Session} from '../game/session.js?v=32aa50d586f5da9f';
+import {readRecords,saveResult,PREVIOUS_RULESET_VERSIONS} from '../storage/records.js?v=32aa50d586f5da9f';
+import {TRACKS,trackById} from '../config/music.js?v=32aa50d586f5da9f';
+import {gearItem,readLoadout,saveLoadout} from '../config/gear.js?v=32aa50d586f5da9f';
+import {mountGearSelect} from './gear-select.js?v=32aa50d586f5da9f';
+import {mountMusicSelect,vinylDisc} from './music-select.js?v=32aa50d586f5da9f';
+import {AudioDirector} from '../effects/audio.js?v=32aa50d586f5da9f';
+import {carryRecord,mountRoundCall} from './round-call.js?v=32aa50d586f5da9f';
+import {debug} from './dev-tools.js?v=32aa50d586f5da9f';
+import {createSceneClock} from './scene-clock.js?v=32aa50d586f5da9f';
 
 const root=document.querySelector('#app');
 const storage={getItem:k=>{try{return localStorage.getItem(k);}catch{return null;}},setItem:(k,v)=>localStorage.setItem(k,v)};
@@ -134,12 +134,17 @@ function setScreen(name,keepStoryMusic=false){
 function title(){
   setScreen('title');audio.stop();records=readRecords(storage);
   root.innerHTML=`<main class="cover-stage">
-    <img class="cover-art" src="${ASSETS.keyvisual}" alt="" fetchpriority="high">
+    <div class="cover-artwork" aria-hidden="true">
+      <img class="cover-art" src="${ASSETS.keyvisual}" alt="" fetchpriority="high">
+      <img class="cover-art cover-art-normal" src="${ASSETS.keyvisualNormal}" alt="">
+    </div>
     <div class="cover-menu">
       <h1 class="cover-wordmark"><img src="${ASSETS.titleLogo}" alt="NDC STREET SESSION"></h1>
       <button class="cover-mode cover-story" data-story="open"><strong>STORY MODE</strong><span aria-hidden="true">→</span></button>
       <button class="cover-mode cover-start" data-action="start" aria-label="ARCADEを開始"><strong>ARCADE</strong><span aria-hidden="true">→</span></button>
     </div>
+    <button type="button" class="cover-character cover-librarian" aria-label="司書さんの衣装を切り替える" aria-pressed="false"></button>
+    <button type="button" class="cover-character cover-detective" aria-label="探偵さんの衣装を切り替える" aria-pressed="false"></button>
   </main>
   <footer class="cover-rail">
     <nav class="cover-links" aria-label="メニュー">
@@ -154,6 +159,14 @@ function title(){
       ${soundButton()}${fullscreenButton()}
     </div>
   </footer>`;
+  const stage=root.querySelector('.cover-stage');
+  const characters=stage.querySelectorAll('.cover-character');
+  const normalReady=stage.querySelector('.cover-art-normal').decode().then(()=>true,()=>false);
+  for(const character of characters)character.addEventListener('click',async ()=>{
+    if(!await normalReady||!stage.isConnected)return;
+    const normal=stage.classList.toggle('show-normal-outfit');
+    for(const button of characters)button.setAttribute('aria-pressed',String(normal));
+  });
 }
 const arcadeIcons={
   detective:'<circle cx="9" cy="9" r="6"/><path d="m14 14 6 6"/>',
@@ -856,7 +869,7 @@ function scheduleFrame(){
   });
 }
 try{
-  const response=await fetch(new URL('../data/ndc9.json?v=93196439e6d7aad6',import.meta.url));if(!response.ok)throw new Error('NDCデータの読み込みに失敗しました');
+  const response=await fetch(new URL('../data/ndc9.json?v=32aa50d586f5da9f',import.meta.url));if(!response.ok)throw new Error('NDCデータの読み込みに失敗しました');
   const data=await response.json();metadata=data.metadata;catalog=createCatalog(data.entries);title();
   // QA controls are only available on localhost with an explicit query; never on Pages.
   if(debug&&new URLSearchParams(location.search).has('qa'))window.__NDC_QA={get session(){return session;},get question(){return session?.question;},start:(type,level)=>start(type,level),expire:()=>{session.anchor=performance.now()-session.remainingMs;},setRemaining:ms=>{session.remainingMs=ms;session.anchor=performance.now();},seed:n=>{generator.rng=seededRandom(n);},refreshHud:()=>hud.update(),get connections(){return {...connections};}};

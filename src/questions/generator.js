@@ -1,5 +1,5 @@
-import {RULESET,DIFFICULTY_PROFILES,difficultyWeights} from '../config/rules.js?v=93196439e6d7aad6';
-import {numberPattern,questionCandidates} from './candidates.js?v=93196439e6d7aad6';
+import {RULESET,DIFFICULTY_PROFILES,difficultyWeights} from '../config/rules.js?v=32aa50d586f5da9f';
+import {numberPattern,questionCandidates} from './candidates.js?v=32aa50d586f5da9f';
 export function seededRandom(seed=1) {
   return () => {seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t^=t+Math.imul(t^t>>>7,61|t);return ((t^t>>>14)>>>0)/4294967296;};
 }

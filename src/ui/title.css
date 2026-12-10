@@ -15,7 +15,7 @@
 .screen-title:after { display: none }
 .cover-stage { position: relative; min-height: 0; isolation: isolate; overflow: hidden }
 .cover-art {
-  position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%;
+  position: absolute; inset: 0; width: 100%; height: 100%;
   object-fit: cover; object-position: 65% 34%;
 }
 .cover-menu {
@@ -64,3 +64,33 @@
 .cover-best b { margin-left: .28em; font-size: 1.15em; color: var(--cover-lime) }
 .cover-rail button:hover,.cover-rail button:focus-visible { color: var(--cover-lime) }
 .cover-rail button:focus-visible { outline-color: var(--cover-lime); outline-offset: -2px }
+
+.cover-artwork { position: absolute; z-index: -1; inset: 0; pointer-events: none }
+.cover-art-normal {
+  z-index: 0;
+  clip-path: polygon(-24% 0,-2% 0,-18% 100%,-24% 100%);
+  transition: clip-path 340ms cubic-bezier(.56,.03,.23,1);
+}
+.show-normal-outfit .cover-art-normal { clip-path: polygon(-24% 0,124% 0,108% 100%,-24% 100%) }
+.cover-artwork::after {
+  content: ""; position: absolute; inset: 0;
+  background: var(--cover-lime);
+  clip-path: polygon(-6% 0,-2% 0,-18% 100%,-22% 100%);
+  transition: clip-path 340ms cubic-bezier(.56,.03,.23,1);
+}
+.show-normal-outfit .cover-artwork::after { clip-path: polygon(120% 0,124% 0,108% 100%,104% 100%) }
+.cover-character {
+  position: absolute; inset: 0; width: 100%; height: 100%; padding: 0;
+  border: 0; background: transparent; cursor: pointer;
+}
+.cover-librarian { clip-path: polygon(46% 6%,57% 6%,62% 18%,60% 41%,54% 59%,61% 74%,56% 100%,24% 100%,29% 71%,37% 55%,45% 42%,38% 38%,39% 23%) }
+.cover-detective { clip-path: polygon(64% 3%,78% 2%,84% 12%,89% 13%,95% 44%,93% 63%,86% 69%,94% 100%,52% 100%,58% 78%,59% 63%,58% 50%,61% 39%,59% 24%) }
+.cover-character:focus-visible::after {
+  content: ""; position: absolute; left: var(--focus-x); top: 26%;
+  width: 16%; height: 27%; translate: -50% -50%; border-radius: 50%;
+  box-shadow: 0 0 0 4px var(--cover-ink),0 0 0 9px var(--cover-lime);
+}
+.cover-librarian { --focus-x: 50% }
+.cover-detective { --focus-x: 73% }
+.cover-menu { z-index: 1; pointer-events: none }
+.cover-mode { pointer-events: auto }
