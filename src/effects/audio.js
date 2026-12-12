@@ -1,9 +1,9 @@
-import {ASSETS} from '../config/assets.js?v=32aa50d586f5da9f';
-import {trackById} from '../config/music.js?v=32aa50d586f5da9f';
-import {createKit, createPhrase} from './kit.js?v=32aa50d586f5da9f';
-import {cues} from './cues.js?v=32aa50d586f5da9f';
+import {ASSETS} from '../config/assets.js?v=0e12fb050401a4f0';
+import {trackById} from '../config/music.js?v=0e12fb050401a4f0';
+import {createKit, createPhrase} from './kit.js?v=0e12fb050401a4f0';
+import {cues} from './cues.js?v=0e12fb050401a4f0';
 
-const interfaceCues = new Set(['menu_open', 'menu_back', 'gear_select', 'gear_lock', 'record_flip', 'transport', 'input_on', 'input_off', 'link']);
+const interfaceCues = new Set(['menu_open', 'menu_back', 'gear_select', 'gear_lock', 'record_flip', 'transport', 'input_on', 'input_off', 'link', 'boost_select', 'snap', 'linked_all']);
 const voicePriority = {takeover_intro:5, takeover_combo:5, takeover_perfect:5, takeover_end:5, timeout_call: 5, correct: 3, incorrect: 3, time_low: 2, gear_select_intro: 3, music_select_intro: 3, round_ready: 3, session_start: 3, level_up: 3, combo_milestone: 4, session_end: 4, new_record: 5};
 const assetUrl = path => new URL('../../assets/' + path, import.meta.url).href;
 const settingsTheme = assetUrl('audio/setting.mp3');
@@ -120,7 +120,8 @@ export class AudioDirector {
     this.hz = 440 * 2 ** ((track.cueNote - 69) / 12);
     this.grid = 60 / track.bpm / 4;
     let source = this.takeoverPhase === 'play' ? this.activeTakeoverUrl : (this.storySource || track.url);
-    if (!this.previewing) {
+    if (this.previewing) source = this.previewUrl;
+    else {
       if (this.inResult && !this.playing) source = resultTheme;
       if (this.inSettings || (this.inSelection && !this.playing)) source = settingsTheme;
     }
@@ -284,10 +285,10 @@ export class AudioDirector {
       else this.bgm.pause();
     }
   }
-  async playPreview() {
+  async playPreview(source = trackById(this.settings.track).url) {
     if (this.suspended || this.settings.muted || this.playing || this.previewing) return;
     const request = ++this.previewRequest;
-    const source = trackById(this.settings.track).url;
+    this.previewUrl = source;
     if (this.bgm.src !== source) this.bgm.src = source;
     this.bgm.currentTime = 0;
     this.previewing = true;

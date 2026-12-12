@@ -38,6 +38,18 @@ export const cues = {
   menu_open(p) { p.rim(0, .10); p.dust(.028, .066, 940, 2600, .09); },
   menu_back(p) { p.scratch(0, .079, false, .115); },
   gear_select(p) { p.rim(0, .115); p.dust(.025, .032, 3700, 2300, .09); },
+  boost_select(p) { p.kick(0,.115); p.rim(.033,.095); },
+  snap(p) { p.rim(0,.06); },
+  linked_all(p,hz) { p.rim(0,.10); p.brass(.035,.086,hz*2,.065); },
+  verdict_tap(p,hz,grid,{combo=0,miss=false}) {
+    p.rim(0,.076);
+    if(miss)p.dust(.004,.042,1700,620,.062);
+    else {
+      p.tone('triangle',0,.055,hz*2,hz*2,.06);
+      if(combo>=5)p.clap(.024,.04);
+      if(combo>=10)p.brass(.045,.078,hz*fifth,.055);
+    }
+  },
   gear_lock(p) { p.kick(0, .135); p.clap(.048, .14); },
   record_flip(p) { p.scratch(0, .051, true, .13); p.scratch(.054, .072, false, .14); },
   transport(p) { p.rim(0, .09); },

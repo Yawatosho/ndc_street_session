@@ -1,6 +1,5 @@
 const stage=document.querySelector('#app');
 const html=document.documentElement;
-export const portraitTouch=matchMedia('(orientation: portrait) and (any-pointer: coarse)');
 
 function fitStage(){
   const scale=Math.min(document.body.clientWidth/1920,document.body.clientHeight/1080);

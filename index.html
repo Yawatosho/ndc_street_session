@@ -27,17 +27,20 @@
   <title>NDC STREET SESSION — THE CLASSIFICATION QUIZ GAME</title>
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=2">
-  <link rel="stylesheet" href="./src/ui/styles.css?v=32aa50d586f5da9f">
-  <link rel="stylesheet" href="./src/ui/arcade.css?v=32aa50d586f5da9f">
-  <link rel="stylesheet" href="./src/ui/title.css?v=32aa50d586f5da9f">
-  <link rel="stylesheet" href="./src/ui/viewport.css?v=32aa50d586f5da9f">
-  <link rel="stylesheet" href="./src/ui/gear.css?v=32aa50d586f5da9f">
-  <link rel="stylesheet" href="./src/ui/music.css?v=32aa50d586f5da9f">
-  <link rel="stylesheet" href="./src/ui/entrance.css?v=32aa50d586f5da9f">
-  <link rel="stylesheet" href="./src/ui/takeover.css?v=32aa50d586f5da9f">
-  <link rel="stylesheet" href="./src/ui/result.css?v=32aa50d586f5da9f">
-  <link rel="stylesheet" href="./src/ui/story.css?v=32aa50d586f5da9f">
-  <link rel="stylesheet" href="./src/ui/records.css?v=32aa50d586f5da9f">
+  <link rel="stylesheet" href="./src/ui/styles.css?v=0e12fb050401a4f0">
+  <link rel="stylesheet" href="./src/ui/arcade.css?v=0e12fb050401a4f0">
+  <link rel="stylesheet" href="./src/ui/title.css?v=0e12fb050401a4f0">
+  <link rel="stylesheet" href="./src/ui/viewport.css?v=0e12fb050401a4f0">
+  <link rel="stylesheet" href="./src/ui/gear.css?v=0e12fb050401a4f0">
+  <link rel="stylesheet" href="./src/ui/music.css?v=0e12fb050401a4f0">
+  <link rel="stylesheet" href="./src/ui/entrance.css?v=0e12fb050401a4f0">
+  <link rel="stylesheet" href="./src/ui/takeover.css?v=0e12fb050401a4f0">
+  <link rel="stylesheet" href="./src/ui/result.css?v=0e12fb050401a4f0">
+  <link rel="stylesheet" href="./src/ui/story.css?v=0e12fb050401a4f0">
+  <link rel="stylesheet" href="./src/ui/records.css?v=0e12fb050401a4f0">
+  <link rel="stylesheet" href="./src/ui/portrait.css?v=0e12fb050401a4f0" media="(orientation: portrait) and (max-width: 600px), (orientation: portrait) and (any-pointer: coarse)">
+  <link rel="stylesheet" href="./src/ui/feel.css?v=0e12fb050401a4f0">
+  <link rel="stylesheet" href="./src/ui/hud.css?v=0e12fb050401a4f0">
   <link rel="prefetch" as="image" href="./assets/backgrounds/forecourt.webp">
   <link rel="prefetch" as="image" href="./assets/characters/arcade-detective-normal.webp">
   <link rel="prefetch" as="image" href="./assets/characters/arcade-librarian-normal.webp?v=art-2">
@@ -46,13 +49,9 @@
 </head>
 <body>
   <div id="app"><p class="loading">NDC STREET SESSION<br><span>LOADING THE GROOVE…</span></p></div>
-  <aside class="landscape-notice">
-    <img src="./assets/logo.webp" alt="NDC STREET SESSION">
-    <p>端末を横向きにしてください</p>
-  </aside>
   <noscript>このゲームを遊ぶにはJavaScriptを有効にしてください。</noscript>
   <script type="module">
-    import("./src/ui/app.js?v=32aa50d586f5da9f").catch(error => {
+    import("./src/ui/app.js?v=0e12fb050401a4f0").catch(error => {
       console.error(error);
       const root = document.querySelector('#app');
       const message = document.createElement('p');

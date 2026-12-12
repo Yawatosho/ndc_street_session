@@ -1,5 +1,5 @@
 // Coordinates from pointer events are in viewport pixels; the game board is scaled.
-function sortPreview(list, row, start, moveItem) {
+function sortPreview(list, row, start, moveItem, onStep) {
   const rows = [...list.children];
   const slots = rows.map(item => item.getBoundingClientRect());
   const from = rows.indexOf(row);
@@ -12,7 +12,9 @@ function sortPreview(list, row, start, moveItem) {
     move(e) {
       row.classList.add('lifted');
       const dy = Math.max(slots[0].top-slot.top, Math.min(slots.at(-1).bottom-slot.bottom, e.clientY-start.clientY));
+      const previous=to;
       to = offsets.reduce((best,y,i) => Math.abs(y-dy)<Math.abs(offsets[best]-dy)?i:best, from);
+      if(to!==previous)onStep();
       rows.forEach((item,i) => {
         const shift = i > from && i <= to ? -1 : i < from && i >= to ? 1 : 0;
         item.style.transform = 'translateY(' + (i === from ? dy/scale : shift*(slot.height/scale+gap)) + 'px)';
@@ -41,7 +43,15 @@ function linkPreview(board, source, pair) {
     move(e) {
       target?.classList.remove('link-target');
       target=document.elementFromPoint(e.clientX,e.clientY)?.closest(fromLeft?'[data-right]':'[data-left]');
-      if(!board.contains(target??null))target=null;
+      if(!board.contains(target??null)){
+        target=null;
+        let distance=e.pointerType==='touch'?16:7;
+        for(const button of board.querySelectorAll(fromLeft?'[data-right]':'[data-left]')){
+          const r=button.getBoundingClientRect();
+          const d=Math.hypot(Math.max(r.left-e.clientX,e.clientX-r.right,0),Math.max(r.top-e.clientY,e.clientY-r.bottom,0));
+          if(d<distance){distance=d;target=button;}
+        }
+      }
       target?.classList.add('link-target');
       source.classList.add('link-origin');
       const matrix=svg.getScreenCTM().inverse();
@@ -56,7 +66,7 @@ function linkPreview(board, source, pair) {
   };
 }
 
-export function bindAnswerDrag(board, enabled, moveItem, pair) {
+export function bindAnswerDrag(board, enabled, moveItem, pair, onStep=()=>{}) {
   let drag, suppressClick=false;
   function end(commit=false) {
     if(!drag)return;
@@ -75,14 +85,14 @@ export function bindAnswerDrag(board, enabled, moveItem, pair) {
     if(e.target.closest('[data-move]'))return;
     const source=e.target.closest('[data-sort-id],[data-left],[data-right]');
     if(!source)return;
-    const preview=source.hasAttribute('data-sort-id')?sortPreview(board,source,e,moveItem):linkPreview(board,source,pair);
+    const preview=source.hasAttribute('data-sort-id')?sortPreview(board,source,e,moveItem,onStep):linkPreview(board,source,pair);
     drag={source,preview,id:e.pointerId,x:e.clientX,y:e.clientY,active:false};
     source.setPointerCapture(e.pointerId);
   });
   function follow(e) {
     if(!drag||drag.id!==e.pointerId)return;
     if(!enabled()){end();return;}
-    if(!drag.active&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<4)return;
+    if(!drag.active&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<(e.pointerType==='touch'?8:4))return;
     drag.active=true;
     drag.preview.move(e);
   }

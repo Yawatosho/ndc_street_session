@@ -1,0 +1,171 @@
+/* Capture pressure immediately. Preserve rotations, skew and keyboard focus. */
+#app button.pressing:not(:disabled) {
+  translate:0 2px;scale:.978;filter:brightness(.93);transition:none;
+}
+#app .answer-controls button.pressing {box-shadow:0 1px var(--ink);background:var(--form-color,var(--lime))}
+#app .answer-controls button.selected.pressing {background:var(--orange)}
+.gear-tile:active,.gear-none:active {scale:.96}
+.music-discs {position:absolute;inset:0;translate:var(--drag,0px) 0;transition:translate 275ms cubic-bezier(.17,.8,.22,1)}
+.scrubbing .music-discs {transition:none}
+.cover-character::before {
+  content:'✦';position:absolute;left:var(--focus-x);top:38%;color:var(--lime);
+  font:900 42px/1 sans-serif;text-shadow:2px 2px var(--ink);opacity:0;
+}
+.leave-dialog form {display:flex;gap:12px}
+.leave-dialog button {flex:1;min-height:48px;border:2px solid;background:var(--paper);padding:8px}
+.leave-dialog [value=stay] {background:var(--lime)}
+.quick-replay {display:flex;align-items:center;gap:.5em;width:fit-content;min-height:44px;margin-top:12px;font-size:20px;cursor:pointer}
+.quick-replay input {width:1.2em;height:1.2em;accent-color:var(--ink)}
+.story-actor {transition:filter 190ms,scale 190ms;transform-origin:left top}
+.story-actor.speaking {scale:1.016}
+
+/* Reserve the question header for the verdict; never cover the answer faces. */
+.question-front {position:relative;flex:none}
+.question-front:has(.visible)>:not(.feedback) {visibility:hidden}
+.question-front .feedback.visible {
+  inset:0 0 18px;display:flex;flex-direction:column;justify-content:center;container-type:size;
+  padding:0 2.4%;pointer-events:none;box-shadow:3px 3px var(--ink);
+}
+.feedback-heading {font-size:min(6cqw,49cqh);gap:1%}
+.feedback-heading strong {font-size:.88em;text-align:right}
+.feedback p {font-size:min(3.6cqw,25cqh);margin-top:2cqh;line-height:1.23;text-wrap:balance}
+.feedback p:lang(ja) {letter-spacing:-.03em}
+.answer-bottom {position:relative}
+.award-strip {position:absolute;inset:10% 0 0;display:flex;align-items:center;justify-content:center;gap:1%;container-type:inline-size}
+.award-strip>* {margin:0;padding:.18em .3em;font:italic 900 3.35cqw/1.15 var(--display);white-space:nowrap}
+.award-strip .milestone {color:var(--lime)}
+.award-strip .level-up {background:var(--orange);color:var(--ink)}
+.answer-bottom:has(.award-strip)>:not(.award-strip) {visibility:hidden}
+.screen-game .answer-controls button[data-mark] {position:relative;box-shadow:inset 0 0 0 3px var(--ink),2px 3px var(--ink)}
+.screen-game .answer-controls button[data-mark]::after {position:absolute;right:1%;top:3%;font-size:.85em}
+.screen-game .answer-controls button[data-omitted] {border-style:dashed;box-shadow:inset 0 0 0 3px var(--paper)}
+.screen-game .answer-controls button[data-omitted]::after {content:'＋';display:block;color:var(--paper);background:var(--ink);right:0;top:0}
+.sort-controls {position:relative}
+.sort-controls[data-code] button {visibility:hidden}
+.sort-controls[data-code]::after {position:absolute;inset:0;display:grid;place-items:center;content:attr(data-code);font:italic 900 1.45em/1 var(--display)}
+[data-form=higher_lower] .choice-index {width:2.4em}
+[data-verdict] .match-column button[data-linked] {opacity:1}
+.connection-lines path[data-linked=right] {stroke:#6e8c0f}
+.connection-lines path[data-linked=miss] {stroke:#d64c1e;stroke-dasharray:.08 .045}
+.match-column button.link-target {box-shadow:0 0 0 5px var(--orange)}
+.sorting-list li.lifted {box-shadow:4px 9px 0 #211d2066;scale:1.018;rotate:-1deg}
+.multiple {position:relative}
+.pair-bridge {width:100%;height:100%;position:absolute;inset:0;pointer-events:none;stroke:#252026;stroke-width:1.1;animation:pair-flash 290ms ease-out both}
+.screen-game .hud .hud-change.streak-break {left:0;font-size:22px}
+.take-summary {
+  position:absolute;z-index:40;left:50%;top:50%;translate:-50% -50%;rotate:-5deg;
+  background:#231923;color:#fff2ae;border-block:7px solid var(--orange);box-shadow:8px 10px #1d1623;
+  padding:22px 40px;text-align:center;font:italic 900 92px/1 var(--display);white-space:nowrap;
+}
+.screen-game:has(.take-summary) :is(.question-area,.guide-cue) {opacity:0;pointer-events:none}
+.take-summary span {display:block;font-size:.5em;margin-top:.25em;color:#fff}
+.change-setup {
+  display:block;width:100%;background:transparent;border:2px solid var(--ink);margin-top:16px;
+  padding:5px;min-height:48px;font:italic 900 29px/1 var(--display);transform:skew(-6deg)
+}
+.change-setup:hover {background:var(--lime)}
+.best-line .score-delta {margin-left:auto;border:none;font-size:.7em;background:var(--lime);transform:skew(-6deg)}
+.score-figure strong[data-count] {color:transparent;position:relative}
+.score-figure strong[data-count]::after {position:absolute;inset:0;color:var(--ink);content:attr(data-count)}
+.result-reaction {margin:15px 0}
+.result-links {margin-top:6px}
+
+/* In a short landscape viewport the controller gets more stage width. */
+@media (orientation:landscape) and (any-pointer:coarse) and (max-height:560px) {
+  .screen-game {--deck:124px;--rail:66px}
+  .question-area {width:60%;max-height:calc(100% - 20px)}
+  .question-sheet {padding:21px 42px 23px}
+  .question-prompt {padding:13px 0 15px;margin-bottom:15px}
+  .question-prompt h1 {font-size:43px}
+  .question-feature.number,.question-feature b {font-size:85px}
+  .question-front .feedback.visible {bottom:14px}
+  .player img {left:-120px}
+  .guide img {right:-120px}
+  .guide-cue {width:17%}
+  .guide-cue p {padding:.48em}
+  .performer-tag {font-size:26px}
+  .sorting-list li,.match-column button,.multiple .choice,.error-choices .choice {min-height:102px;font-size:30px;padding-block:0}
+  .sort-controls button {min-width:116px;min-height:100px;font-size:43px}
+  .sort-controls {gap:12px}
+  .sorting-list,.match-column,.multiple {row-gap:11px}
+  .digit-cards .choice {min-height:120px;width:140px}
+  .number-slots .choice {min-height:113px;width:148px}
+  .answer-button {min-height:95px;padding-inline:2em}
+  .answer-bottom {padding-top:16px}
+  .answer-controls {padding-block:6px 8px;margin-block:-6px -8px}
+}
+@media (orientation:portrait) and (max-width:600px), (orientation:portrait) and (any-pointer:coarse) {
+  .cover-character {--focus-x:42%}
+  .cover-character::before {top:49%;font-size:25px}
+  .story-list {margin:1.6cqh 0 2cqh;gap:1.2cqh}
+  .story-list button {min-height:10.6cqh}
+  .quick-replay {font-size:clamp(12px,3.5vw,18px);margin:3px 0 0}
+  .story-lineup {padding-block:1.8cqh}
+  .story-list strong {font-size:min(6.4vw,3.7cqh)}
+  .leave-dialog button {font-size:14px}
+  .question-front .feedback.visible {bottom:8px;border-width:2px 2px 2px 5px;box-shadow:2px 2px var(--ink)}
+  .feedback-heading {font-size:min(7cqw,48cqh)}
+  .feedback p {font-size:min(4.7cqw,25cqh);margin-top:1cqh}
+  .feedback-heading strong {font-size:.83em}
+  .question-top small {white-space:nowrap}
+  .award-strip>* {font-size:min(4.25cqw,21px)}
+  .award-strip:has(>:nth-child(3))>* {font-size:min(3.7cqw,18px)}
+  .screen-game .answer-controls button[data-mark] {box-shadow:inset 0 0 0 1px var(--ink),2px 3px var(--ink)}
+  .screen-game .hud .hud-change.streak-break {font-size:3.1vw}
+  .take-summary {font-size:9.4vw;padding:3vw;border-width:4px}
+  .result-reaction {margin:1cqh 0}
+  .change-setup {font-size:5vw;margin-top:9px;min-height:44px}
+  .best-line .score-delta {padding:3px;white-space:nowrap}
+  .result-links {margin-top:0}
+  .result-sheet {padding-block:1.3cqh}
+  .score-figure strong {font-size:min(10cqh,calc(146cqw / max(1,var(--characters))))}
+  .result-sheet .save-note {margin-top:3px}
+  .session-stats {padding-block:1cqh}
+  .options-dialog .sound-settings:has(#option-haptics) {grid-template-columns:1fr 1fr;column-gap:8px}
+  .options-dialog .setting-row:has(input[type=range]),.options-dialog .setting-row:has(#option-motion) {grid-column:1/-1}
+  .options-dialog .setting-row:has(#option-haptics) {grid-row:1;grid-column:2}
+  .sound-settings .setting-row {gap:2px;font-size:min(3.5vw,16px)}
+  .setting-row input[type=checkbox] {margin:0}
+  @container (height < 620px) {
+    .story-lineup {padding-block:1cqh}
+    .story-list {gap:1cqh;margin-block:1cqh}
+    .story-list button {min-height:9.6cqh;padding-block:3px}
+    .story-lineup h1 {font-size:6cqh}
+    .quick-replay {margin-top:0}
+    .result-sheet {padding-block:5px}
+    .result-reaction {margin:4px 0}
+  }
+}
+@keyframes pair-flash {from {stroke-dasharray:1;stroke-dashoffset:1} 60% {stroke-dasharray:1;stroke-dashoffset:0} to {opacity:0}}
+@keyframes glint {0%,100% {opacity:0;scale:.3} 40% {opacity:1;scale:1;rotate:32deg}}
+@keyframes hit-print {0% {scale:.98} 42% {scale:1.045} 100% {scale:1}}
+@keyframes answer-miss {25% {translate:-4px} 65% {translate:3px}}
+@keyframes land {from {translate:0 -5px;scale:1.015} 68% {translate:0 1px}}
+@keyframes drop-streak {to {translate:0 90%;rotate:8deg;opacity:0}}
+@keyframes enter-beat {from {translate:0 .18em;opacity:.15}}
+@keyframes press-in {from {scale:1.24;opacity:0} 75% {scale:.96}}
+@keyframes charge {50% {filter:brightness(1.38);scale:1.09}}
+@keyframes cheer {45% {translate:0 -2%;rotate:1deg}}
+@media (prefers-reduced-motion:no-preference) {
+  html[data-motion=full] {
+    .cover-librarian::before {animation:glint 620ms 1.2s both}
+    .cover-detective::before {animation:glint 620ms 1.65s both}
+    .gear-tile[aria-pressed=true] .tile-check {animation:hit-print 165ms ease-out}
+    .screen-game .answer-controls [data-picked][data-mark=right],.screen-game .true-false [data-mark=right]>b,
+    .screen-game [data-mark=right] .choice-code,.choice.selected .choice-index {animation:hit-print 175ms ease-out}
+    .screen-game .answer-controls [data-mark=miss] {animation:answer-miss 165ms ease-out}
+    .sorting-list .moved-row {animation:land 140ms ease-out,row-drop 320ms ease-out}
+    .milestone,.level-up,.take-summary {animation:press-in 190ms ease-out both}
+    .screen-game .hud .streak-break {animation:drop-streak 580ms 120ms ease-in both}
+    .screen-game.charged :is(.take-meter,[data-mark=right]) {animation:charge 210ms ease-out}
+    .screen-game:is([data-combo-hit],.charged) .guide img,.story-play[data-verdict=correct] .guide img {animation:cheer 270ms ease-out}
+    .screen-result.counting .session-stats>div {animation:enter-beat 140ms 250ms ease-out both}
+    .screen-result.counting .session-stats>div:nth-child(2) {animation-delay:320ms}
+    .screen-result.counting .session-stats>div:nth-child(3) {animation-delay:390ms}
+    .screen-result.counting .session-stats>div:nth-child(4) {animation-delay:460ms}
+    .screen-result.counting .record-stamp {animation:press-in 175ms 560ms ease-out both}
+    .screen-result:has(.record-stamp) .result-cover-art {animation:cheer 420ms 460ms ease-out}
+  }
+}
+@media(prefers-reduced-motion:reduce){.music-discs,.story-actor {transition:none}}
+html[data-motion=reduced] :is(.music-discs,.story-actor) {transition:none}

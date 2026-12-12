@@ -85,3 +85,18 @@
 .music-bpm { background: var(--track-color); padding: 4px 10px; font: var(--type); font-size: 27px }
 .music-preview { min-height: 50px; padding: 4px 9px; color: var(--paper); background: var(--ink); font-size: 19px }
 .music-dock .gear-back:hover:not(:disabled) { color: var(--lime) }
+
+.music-room:is([data-track=main-theme],[data-track=ending]) .music-title {font-size:52px;text-wrap:balance}
+.sleeve-track[data-track=ending] strong {font-size:.79em}
+.sleeve-track[data-track=ending] span {white-space:nowrap}
+@media (orientation:portrait) and (max-width:600px), (orientation:portrait) and (any-pointer:coarse){
+  .music-room:is([data-track=main-theme],[data-track=ending]) .music-title {font-size:min(5.6vw,3.8cqh)}
+  .round-track[data-track=ending] {font-size:3.45vw;max-width:49vw;text-wrap:balance}
+}
+.vinyl-label img[src$="/story/ending.webp"] {object-fit:cover;border-radius:50%}
+
+.options-dialog .record-picker:has([data-record-id=ending]) {--disc-size:92px}
+.options-dialog .record-picker:has([data-record-id=ending]) .vinyl-title {font-size:18px;padding-inline:1px}
+.record-strip strong {white-space:nowrap}
+.vinyl-label img[src$="/characters/takeover.webp"] {object-fit:cover;border-radius:50%}
+.music-room[data-track=main-theme] .music-title {max-width:7em;margin-inline:auto}

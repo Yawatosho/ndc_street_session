@@ -1,0 +1,112 @@
+/* Screen-printed panels. Keep all ornament inside the existing deck. */
+.session-deck {--gold:#ffdb65;--grain:radial-gradient(#fff1 1px,transparent 1.2px) 0 0/5px 5px}
+.hud {background:var(--grain),var(--ink)}
+.hud>div {border-right:1px solid #fff2}
+.hud>div>span:first-child {line-height:1.06;white-space:nowrap}
+.hud b {text-shadow:.035em .045em #0005;transform-origin:left center}
+#score {color:var(--paper)}
+.high-score #score {color:#ffedb1;text-shadow:.035em .045em #bc5319}
+.score-panel .best-hit {width:fit-content;background:var(--gold);color:var(--ink);padding:0 .32em;transform:rotate(-3deg)}
+#level {position:relative;overflow:hidden}
+#level>span:first-child {display:block}
+.old-level {position:absolute;inset:0;display:grid;place-items:center;font:inherit}
+.progress i {background:#c7beae;box-shadow:inset 0 -2px #0002}
+.progress .filled {background:#b6cd19;box-shadow:inset 0 -2px #768612}
+.on-takeover .progress .filled {background:var(--orange)}
+.on-takeover .hud {box-shadow:0 3px #ff892f,0 6px #1f1820}
+.on-takeover .score-panel {color:#ffca69}
+.on-takeover #level {color:var(--gold)}
+.on-takeover .combo-panel {border-color:#ff9c45}
+
+[data-streak="5"] .hud .combo-panel {background:radial-gradient(#aacc2955 1px,transparent 1.3px) 0 0 / 6px 6px,#303123}
+[data-streak="10"] .hud .combo-panel {color:#ffa153;background:linear-gradient(108deg,#382222 80%,#613320 80% 84%,#382222 84% 87%,#613320 87%)}
+[data-streak="10"] #combo {text-shadow:.04em .04em #983c19}
+.screen-game:is([data-streak="20"],[data-streak="30"],[data-streak="50"]) .combo-panel {
+  color:var(--gold);box-shadow:inset 0 0 0 2px #ffcc53aa,inset 0 0 16px #ffbe351f;
+}
+:is([data-streak="20"],[data-streak="30"],[data-streak="50"]) #combo {text-shadow:.04em .045em #b65916}
+[data-streak="30"] .hud .combo-panel {
+  background:repeating-linear-gradient(134deg,transparent 0 13px,#ff99551c 14px 17px,transparent 18px 22px),radial-gradient(#ffb54855 1px,transparent 1.4px) 0 0/6px 6px,#342331;
+}
+[data-streak="50"] .hud .combo-panel {background:linear-gradient(117deg,#161316 65%,#392e1d 65% 76%,#161316 76%);box-shadow:inset 0 -3px var(--gold),inset 0 3px var(--gold)}
+:is([data-streak="30"],[data-streak="50"]) .combo-panel>span:first-child::after {
+  content:'';display:inline-block;vertical-align:middle;margin-left:.35em;width:.85em;height:1em;background:var(--gold);
+  clip-path:polygon(45% 0,100% 0,56% 40%,94% 40%,10% 100%,36% 57%,0 57%);
+}
+[data-streak="50"] .combo-panel>span:first-child::after {width:1.2em;height:.85em;clip-path:polygon(0 10%,30% 47%,50% 0,70% 47%,100% 10%,86% 100%,14% 100%)}
+
+.hud .time-panel {padding-bottom:9px;background:color-mix(in srgb,var(--orange),#ff5935 var(--heat,0%))}
+#time {text-shadow:.03em .04em #fff4}
+.time-track>i:first-child {transform-origin:left}
+.time-track {height:8px;background:#5d25194d}
+.time-track .grant-strip,.time-track .loss-strip {position:absolute;top:0;background:white;transform-origin:left}
+.time-track .loss-strip {background:#b31926}
+.time-panel.urgent {background:#ff523d}
+.time-panel.urgent .time-track {background:#651c27}
+.time-panel.urgent .time-track>i:first-child {background:white}
+.take-meter:is([data-charge=half],[data-charge=near],[data-charge=ready],[data-charge=full]) i {background:linear-gradient(90deg,#a9ce1c,#e9ff39 66%,#ffb633)}
+.take-meter[data-charge=ready] span {color:#ffdf65}
+.take-meter[data-charge=full] i {background:white}
+.take-meter .take-sequence {position:relative;overflow:hidden}
+.story-counter {position:relative}
+.story-seal {position:absolute;right:0;top:-.08em;font-size:.61em;line-height:1.1;padding:.04em .38em;background:var(--ink);color:var(--lime);transform:skew(-9deg) rotate(-2deg);white-space:nowrap}
+.story-seal:empty {display:none}
+.on-takeover .story-seal {color:var(--ink);background:var(--gold)}
+.story-markers .current {scale:1.09;background:#fff7db}
+.on-takeover .story-markers .current {outline-color:var(--gold)}
+.story-markers .miss {position:relative}
+.story-markers .miss::before,.story-markers .miss::after {content:'';position:absolute;width:58%;height:12%;background:var(--ink);rotate:44deg;clip-path:polygon(0 28%,98% 0,100% 86%,5% 100%)}
+.story-markers .miss::after {rotate:-48deg}
+@media (orientation:landscape) and (max-height:560px) {
+  .hud>div>span:first-child {font-size:23px}
+  .hud b {font-size:min(61px,calc(178cqw / var(--digits,4)))}
+  .take-meter {font-size:28px}
+  .take-sequence {height:21px;width:205px}
+}
+@media (orientation:portrait) and (max-width:600px), (orientation:portrait) and (any-pointer:coarse){
+  .hud .time-panel {padding-bottom:5px}
+  .time-track {height:5px}
+  .hud .combo-panel>span:first-child {font-size:min(3.1vw,2cqh)}
+  .story-seal {font-size:3vw}
+  .story-counter {gap:7px}
+  .take-meter {min-width:28vw}
+  .take-meter .take-sequence {height:9px}
+  .hud .hud-change:not(.streak-break) {font-size:min(4.4vw,calc(132cqw / var(--length,5)))}
+}
+
+@keyframes count-land {45% {scale:1.055}}
+@keyframes bank-points {0% {scale:.86;opacity:0} 22%,76% {scale:1;opacity:1} 100% {translate:0 -55%;scale:.48;opacity:0}}
+@keyframes meter-scan {0% {translate:-100%} 75%,100% {translate:100%}}
+@keyframes near-beat {50% {scale:1.055;filter:brightness(1.45)}}
+@keyframes clock-warn {50% {box-shadow:inset 0 0 0 .12em #fff7}}
+@keyframes cross-line {from {clip-path:inset(0 100% 0 0)} to {clip-path:inset(0)}}
+@keyframes burst-lines {from {scale:.65;opacity:1} to {scale:1;opacity:0}}
+.hud .lost-combo {position:absolute;bottom:8%;color:#ffae62;pointer-events:none}
+.lost-combo::before {content:'×';font-size:.62em}
+.screen-game .hud .hud-change {top:106%}
+.screen-game .hud .hud-change.streak-break {top:105%}
+
+@media (prefers-reduced-motion:no-preference){
+  html[data-motion=full] {
+    .session-deck[data-hit=score] #score {animation:count-land 150ms 190ms ease-out}
+    .session-deck[data-hit=best] .best-hit {animation:press-in 175ms 125ms ease-out both}
+    .session-deck[data-hit=combo] .combo-panel {animation:hit-print 225ms ease-out}
+    .session-deck[data-hit=charge] .hud {animation:charge 190ms ease-out}
+    .screen-game[data-verdict=correct] .score-panel .hud-change {animation:bank-points 465ms ease-in both}
+    .screen-game.on-takeover[data-verdict=correct] .score-panel .hud-change {animation-duration:325ms}
+    .screen-game[data-verdict=correct] .session-deck:is([data-hit=best],[data-hit=charge]) #combo {animation:none}
+    .screen-game[data-verdict=correct]:is([data-streak="10"],[data-streak="20"],[data-streak="30"],[data-streak="50"]) .session-deck:is([data-hit=combo],[data-hit=score]) .combo-panel::before {
+      content:'';position:absolute;inset:0;background:repeating-conic-gradient(from 8deg,currentColor 0 2deg,transparent 3deg 26deg);
+      mask:radial-gradient(ellipse,transparent 48%,black 85%);animation:burst-lines 230ms ease-out both;pointer-events:none;
+    }
+    .time-panel.danger:not(.urgent) {animation:clock-warn 980ms ease-in-out infinite}
+    .screen-game[data-verdict] .time-panel {animation-play-state:paused}
+    .take-meter:is([data-charge=near],[data-charge=ready]) .take-sequence i::after {
+      content:'';display:block;height:100%;background:linear-gradient(105deg,transparent 35%,white 48% 54%,transparent 67%);animation:meter-scan 1450ms linear infinite;
+    }
+    .take-meter[data-charge=ready] {animation:near-beat 850ms ease-in-out infinite}
+    .story-markers .miss::before,.story-markers .miss::after {animation:cross-line 100ms ease-out both}
+    .story-markers .miss::after {animation-delay:85ms}
+    .story-markers i {transition:scale 135ms ease-out}
+  }
+}

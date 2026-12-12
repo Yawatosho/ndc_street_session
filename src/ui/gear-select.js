@@ -1,5 +1,5 @@
-import {GEAR,gearItem} from '../config/gear.js?v=32aa50d586f5da9f';
-import {ASSETS} from '../config/assets.js?v=32aa50d586f5da9f';
+import {GEAR,gearItem} from '../config/gear.js?v=0e12fb050401a4f0';
+import {ASSETS} from '../config/assets.js?v=0e12fb050401a4f0';
 
 const slotNames={knowledge:'KNOWLEDGE GEAR',boost:'BOOST GEAR'};
 const slotHints={knowledge:'出題分野を選ぶ',boost:'プレイ効果を選ぶ'};
@@ -78,7 +78,7 @@ export function mountGearSelect(root,{loadout,utilities,selectSound,onNext}){
       update();
     }
     show(slot,item);
-    if(changed)selectSound();
+    if(changed)selectSound(slot,next,button);
   }
   function inspect(button){
     if(button)show(button.dataset.slot,button.dataset.item);

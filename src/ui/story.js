@@ -1,6 +1,6 @@
-import {ASSETS,voiceAsset} from '../config/assets.js?v=32aa50d586f5da9f';
-import {scenes} from '../config/story-lines.js?v=32aa50d586f5da9f';
-import {stages,LENGTH,TARGET,rank,unlocked,loadProgress,saveKey} from '../game/story.js?v=32aa50d586f5da9f';
+import {ASSETS,voiceAsset} from '../config/assets.js?v=0e12fb050401a4f0';
+import {scenes} from '../config/story-lines.js?v=0e12fb050401a4f0';
+import {stages,LENGTH,TARGET,rank,unlocked,loadProgress,saveKey} from '../game/story.js?v=0e12fb050401a4f0';
 
 const asset=path=>new URL('../../assets/'+path,import.meta.url).href;
 const actors={detective:'探偵さん',librarian:'司書さん'};
@@ -45,6 +45,7 @@ const resultVoices={
 export function createStory({clock,root,storage,audio,setScreen,startGame,title,utilities}){
   const progress=loadProgress(storage);
   let index=0,line=0,scene=0,phase='',cleanup=()=>{},outfitReady,outfitMusicReady;
+  let quickReplay=false;
   function refreshProgress(){
     const stored=loadProgress(storage);
     progress.seen ||= stored.seen;
@@ -65,8 +66,15 @@ export function createStory({clock,root,storage,audio,setScreen,startGame,title,
     page('story','select');audio.storyMusic('setting',.62);
     root.innerHTML=`${bar('STAGE SELECT')}<main class="story-lineup"><h1>STAGE SELECT</h1><div class="story-list">${stages.map((s,i)=>{
       const best=progress.best[i],locked=i>unlocked(progress);
-      return `<button data-story="stage-${i}" ${locked?'disabled':''}><b>${label(i)}</b><strong>${s.name}</strong><span>${s.time}</span><em>${locked?'LOCKED':best===null?'PLAY →':rank(best)+'　'+best+' / 10'}</em></button>`;
-    }).join('')}</div>${btn('continue','CONTINUE →',true)} ${btn('opening','OPENING')}${progress.best[4]>=TARGET?btn('ending','ENDING'):''}</main>`;
+      const result=locked?'LOCKED':best===null?'PLAY →':`<span class="stage-rank">${rank(best)}</span> ${best} / ${LENGTH}`;
+      return `<button data-story="stage-${i}" ${locked?'disabled':''}><b>${label(i)}</b><strong>${s.name}</strong><span>${s.time}</span><em>${result}</em></button>`;
+    }).join('')}</div>${btn('continue','CONTINUE →',true)} ${btn('opening','OPENING')}${progress.best[4]>=TARGET?btn('ending','ENDING'):''}
+      ${progress.best.some(n=>n>=TARGET)?`<label class="quick-replay"><input type="checkbox" ${quickReplay?'checked':''}>クリア済みの会話をスキップ</label>`:''}</main>`;
+  }
+  function playStage(i){
+    if(quickReplay&&progress.best[i]>=TARGET){
+      index=i;phase='transition';startGame(index);
+    }else demo(i+1);
   }
   function portrait(who,pose){
     if(scene===0)return asset('story/'+(regular[who][pose]||regular[who].normal)+'.webp');
@@ -214,7 +222,7 @@ export function createStory({clock,root,storage,audio,setScreen,startGame,title,
     animate();cleanup=()=>cancelAnimationFrame(frame);
   }
   function goodbye(){
-    page('story-goodbye','goodbye');audio.stop();
+    page('story-goodbye','goodbye',true);audio.storyLine();audio.fadeStoryMusic();
     root.innerHTML=`<main class="story-goodbye"><img src="${ASSETS.titleLogo}" alt="NDC STREET SESSION"><h1>See you next session!</h1></main>`;
     cleanup=clock.after(title,1700);
   }
@@ -222,19 +230,20 @@ export function createStory({clock,root,storage,audio,setScreen,startGame,title,
     if(action==='home'){title();return;}
     if(action==='open'){refreshProgress();if(progress.seen)select();else{progress.seen=true;save();demo(0);}return;}
     if(phase==='select'){
+      quickReplay=Boolean(root.querySelector('.quick-replay input')?.checked);
       if(action==='opening'){index=0;demo(0);}
-      else if(action==='continue')demo(unlocked(progress)+1);
+      else if(action==='continue')playStage(unlocked(progress));
       else if(action==='ending'&&progress.best[4]>=TARGET)enterEnding();
-      else if(action.startsWith('stage-')){const i=Number(action.slice(6));if(stages[i]&&i<=unlocked(progress))demo(i+1);}
+      else if(action.startsWith('stage-')){const i=Number(action.slice(6));if(stages[i]&&i<=unlocked(progress))playStage(i);}
     }else if(phase==='demo'&&(action==='advance'||action==='skip')){
       if(action==='advance'&&++line<scenes[scene].length){paintLine();return;}
       if(scene===0)costume();else if(scene===6){if(action==='skip')goodbye();else fadeInto(credits,'story-line-out',320);}
       else{phase='transition';startGame(index);}
     }else if(phase==='result'){
-      if(action==='retry')demo(index+1);
-      if(action==='next'&&index<4&&progress.best[index]>=TARGET)demo(index+2);
+      if(action==='retry')playStage(index);
+      if(action==='next'&&index<4&&progress.best[index]>=TARGET)playStage(index+1);
       if(action==='ending'&&progress.best[4]>=TARGET)enterEnding();
     }else if((phase==='credits'&&action==='finish')||(phase==='credits-complete'&&action==='advance'))goodbye();
   }
-  return {act,complete,result,dispose};
+  return {act,complete,result,dispose,hasCleared:()=>progress.best[stages.length-1]>=TARGET};
 }

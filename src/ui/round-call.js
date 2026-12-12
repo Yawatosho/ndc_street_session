@@ -1,5 +1,5 @@
-import {ASSETS} from '../config/assets.js?v=32aa50d586f5da9f';
-import {vinylDisc} from './music-select.js?v=32aa50d586f5da9f';
+import {ASSETS} from '../config/assets.js?v=0e12fb050401a4f0';
+import {vinylDisc} from './music-select.js?v=0e12fb050401a4f0';
 
 // Carry the existing turntable between views in viewport coordinates. The stage
 // is scaled on desktop and becomes an unscaled portrait layout on phones.
@@ -17,7 +17,7 @@ export function carryRecord(from, record) {
   ], {duration: 430, easing: 'cubic-bezier(.19,.76,.24,1)'});
 }
 
-export function mountRoundCall(root, {clock, track, recordRect, soundButton, onCue, onComplete, mode='ARCADE', round='01'}) {
+export function mountRoundCall(root, {clock, track, recordRect, soundButton, onCue, onComplete, mode='ARCADE', round='01', quick=false}) {
   root.innerHTML = `<main class="round-poster" data-call="ready">
     <div class="round-venue" aria-hidden="true"></div>
     <div class="round-platter" aria-hidden="true">${vinylDisc(track)}</div>
@@ -36,6 +36,7 @@ export function mountRoundCall(root, {clock, track, recordRect, soundButton, onC
   const beat = 60000 / track.bpm;
   poster.style.setProperty('--label-color', track.color);
   poster.style.setProperty('--beat', beat + 'ms');
+  poster.querySelector(".round-track").dataset.track = track.id;
   poster.querySelector('.round-track span').textContent = track.title;
   poster.querySelector('.round-title').focus({preventScroll: true});
   carryRecord(recordRect, poster.querySelector('.vinyl-disc'));
@@ -47,7 +48,7 @@ export function mountRoundCall(root, {clock, track, recordRect, soundButton, onC
     poster.dataset.call = call;
     poster.querySelector('.round-cue strong').textContent = call === 'ready' ? 'READY?' : "LET’S GO!";
     onCue(call === 'ready' ? 'round_ready' : 'session_start');
-    timer = clock.after(call === 'ready' ? () => play('go') : onComplete, beat * 2);
+    timer = clock.after(call === 'ready' ? () => play('go') : onComplete, beat * (quick ? .82 : 2));
   }
   play('ready');
   return () => timer?.();

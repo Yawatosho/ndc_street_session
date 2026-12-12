@@ -15,8 +15,10 @@
 .story-list button:not(:disabled):hover{background:#ecf595}
 .story-list b,.story-list em{font:italic 900 31px var(--display)}
 .story-list strong{font:italic 900 49px/1 var(--display)}
-.story-list span{font-size:24px}
-.story-list em{text-align:right}
+.story-list button>span{font-size:24px}
+.story-list em{text-align:right;white-space:nowrap}
+.story-list em:has(.stage-rank){display:grid;grid-template-columns:1em 3.4em;justify-content:end}
+.story-list .stage-rank{text-align:center}
 .story-scenery,.story-play .venue{background-color:#fffae4;background-position:center;background-size:cover;background-blend-mode:multiply}
 .story-scenery{position:absolute;inset:0;background-image:url('../../assets/backgrounds/forecourt.webp')}
 [data-day="1"]{--day-wash:#fffcef}[data-day="2"]{--day-wash:#ffdaa9}[data-day="3"]{--day-wash:#ce92a2}[data-day="4"]{--day-wash:#646eae}

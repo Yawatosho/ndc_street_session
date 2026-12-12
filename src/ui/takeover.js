@@ -1,4 +1,4 @@
-import {RULESET} from '../config/rules.js?v=32aa50d586f5da9f';
+import {RULESET} from '../config/rules.js?v=0e12fb050401a4f0';
 
 const rules=RULESET.takeover;
 const art=new URL('../../assets/characters/takeover.webp',import.meta.url).href;
@@ -20,6 +20,10 @@ export function updateTakeoverMeter(root,session){
   const max=active?rules.questions:rules.charge;
   const value=active?session.takeoverLeft:session.state==='cutin'?max:session.takeoverCharge;
   const meter=root.querySelector('.take-meter');
+  const left=max-value;
+  meter.dataset.charge=active?'live':left===0?'full':left<=2?'ready':left<=5?'near':left<=10?'half':'';
+  const call=left===1?'NEXT HIT!':left===2?'2 MORE!':'TAKEOVER';
+  meter.querySelector('span').firstChild.textContent=(active?'TAKEOVER':call)+' ';
   meter.querySelector('b').textContent=active?'×'+rules.multiplier:'';
   const sequence=meter.querySelector('.take-sequence');
   sequence.setAttribute('aria-label',active?'TAKEOVER 残り問題数':'TAKEOVERゲージ');

@@ -1,6 +1,6 @@
-import {RULESET,scoreForCorrect,timeFactor} from '../config/rules.js?v=32aa50d586f5da9f';
-import {cleanLoadout,gearItem} from '../config/gear.js?v=32aa50d586f5da9f';
-import {judge} from '../questions/generator.js?v=32aa50d586f5da9f';
+import {RULESET,scoreForCorrect,timeFactor} from '../config/rules.js?v=0e12fb050401a4f0';
+import {cleanLoadout,gearItem} from '../config/gear.js?v=0e12fb050401a4f0';
+import {judge} from '../questions/generator.js?v=0e12fb050401a4f0';
 export class Session {
   constructor(emit=()=>{},loadout=null) {
     this.loadout=cleanLoadout(loadout);
@@ -9,7 +9,7 @@ export class Session {
     Object.assign(this,{state:'idle',remainingMs:RULESET.initialTimeMs,score:0,correctCount:0,combo:0,maxCombo:0,level:1,questionNumber:0,startedAt:null,endedAt:null,question:null,grantedAddMs:0});
     this.takeoverCharge=0;
     this.takeoverLeft=0;
-    this.takeoverCorrect=0;
+    this.takeoverCorrect=0;this.takeoverGain=0;
     this.takeoverCombo=0;
     this.emit=emit;this.low=false;
   }
@@ -60,6 +60,7 @@ export class Session {
       this.remainingMs=Math.max(0,before-this.grantedAddMs-RULESET.wrongPenaltyMs);penalty=before-this.remainingMs;
     }
     if(bonus){
+      this.takeoverGain+=gain;
       this.takeoverLeft--;
       if(correct)this.takeoverCorrect++;
       this.takeoverCombo=correct?this.takeoverCombo+1:0;
@@ -69,7 +70,7 @@ export class Session {
     if(takeoverStart){
       this.takeoverLeft=RULESET.takeover.questions;
       this.takeoverCharge=0;
-      this.takeoverCorrect=0;
+      this.takeoverCorrect=0;this.takeoverGain=0;
       this.takeoverCombo=0;
       this.state='cutin';
     }

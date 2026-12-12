@@ -1,32 +1,38 @@
-import {mountSessionHud} from './session-hud.js?v=32aa50d586f5da9f';
-import {createStory} from './story.js?v=32aa50d586f5da9f';
-import {StorySession,StoryGenerator,stages,LENGTH,TARGET} from '../game/story.js?v=32aa50d586f5da9f';
-import {warmTakeoverArt,takeoverMeter,updateTakeoverMeter,mountTakeoverCall,concertStage,showTakeoverGain} from './takeover.js?v=32aa50d586f5da9f';
-import {bindAnswerDrag} from './answer-drag.js?v=32aa50d586f5da9f';
-import {fullscreenButton,toggleFullscreen,portraitTouch} from './viewport.js?v=32aa50d586f5da9f';
-import {RULESET} from '../config/rules.js?v=32aa50d586f5da9f';
-import {ASSETS} from '../config/assets.js?v=32aa50d586f5da9f';
-import {createCatalog} from '../data/model.js?v=32aa50d586f5da9f';
-import {QuestionGenerator,seededRandom} from '../questions/generator.js?v=32aa50d586f5da9f';
-import {Session} from '../game/session.js?v=32aa50d586f5da9f';
-import {readRecords,saveResult,PREVIOUS_RULESET_VERSIONS} from '../storage/records.js?v=32aa50d586f5da9f';
-import {TRACKS,trackById} from '../config/music.js?v=32aa50d586f5da9f';
-import {gearItem,readLoadout,saveLoadout} from '../config/gear.js?v=32aa50d586f5da9f';
-import {mountGearSelect} from './gear-select.js?v=32aa50d586f5da9f';
-import {mountMusicSelect,vinylDisc} from './music-select.js?v=32aa50d586f5da9f';
-import {AudioDirector} from '../effects/audio.js?v=32aa50d586f5da9f';
-import {carryRecord,mountRoundCall} from './round-call.js?v=32aa50d586f5da9f';
-import {debug} from './dev-tools.js?v=32aa50d586f5da9f';
-import {createSceneClock} from './scene-clock.js?v=32aa50d586f5da9f';
+import {bindPress,pop,flyDigit,joinPair,countResult} from './feel.js?v=0e12fb050401a4f0';
+import {mountSessionHud} from './session-hud.js?v=0e12fb050401a4f0';
+import {createStory} from './story.js?v=0e12fb050401a4f0';
+import {StorySession,StoryGenerator,stages,LENGTH,TARGET,loadProgress} from '../game/story.js?v=0e12fb050401a4f0';
+import {warmTakeoverArt,takeoverMeter,updateTakeoverMeter,mountTakeoverCall,concertStage,showTakeoverGain} from './takeover.js?v=0e12fb050401a4f0';
+import {bindAnswerDrag} from './answer-drag.js?v=0e12fb050401a4f0';
+import {fullscreenButton,toggleFullscreen} from './viewport.js?v=0e12fb050401a4f0';
+import {RULESET,feedbackDuration} from '../config/rules.js?v=0e12fb050401a4f0';
+import {ASSETS} from '../config/assets.js?v=0e12fb050401a4f0';
+import {createCatalog} from '../data/model.js?v=0e12fb050401a4f0';
+import {QuestionGenerator,seededRandom} from '../questions/generator.js?v=0e12fb050401a4f0';
+import {Session} from '../game/session.js?v=0e12fb050401a4f0';
+import {readRecords,saveResult,PREVIOUS_RULESET_VERSIONS} from '../storage/records.js?v=0e12fb050401a4f0';
+import {TRACKS,trackById,arcadeTracks,endingTrack,takeoverTrack} from '../config/music.js?v=0e12fb050401a4f0';
+import {gearItem,readLoadout,saveLoadout} from '../config/gear.js?v=0e12fb050401a4f0';
+import {mountGearSelect} from './gear-select.js?v=0e12fb050401a4f0';
+import {mountMusicSelect,vinylDisc} from './music-select.js?v=0e12fb050401a4f0';
+import {AudioDirector} from '../effects/audio.js?v=0e12fb050401a4f0';
+import {carryRecord,mountRoundCall} from './round-call.js?v=0e12fb050401a4f0';
+import {debug} from './dev-tools.js?v=0e12fb050401a4f0';
+import {createSceneClock} from './scene-clock.js?v=0e12fb050401a4f0';
 
 const root=document.querySelector('#app');
 const storage={getItem:k=>{try{return localStorage.getItem(k);}catch{return null;}},setItem:(k,v)=>localStorage.setItem(k,v)};
+bindPress(root);
+function pulse(pattern){
+  if(settings.haptics&&navigator.vibrate&&!document.hidden)navigator.vibrate(pattern);
+}
 let loadout=readLoadout(storage);
 let loadoutSaved=true;
-let settings={muted:false,bgmVolume:.28,seVolume:.55,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches};
+let settings={haptics:false,muted:false,bgmVolume:.28,seVolume:.55,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches};
 try{const saved=JSON.parse(storage.getItem('ndc:settings'));if(saved&&typeof saved==='object')settings={...settings,...saved};}catch{}
 settings.bgmVolume=Math.max(0,Math.min(1,Number(settings.bgmVolume)||0));settings.seVolume=Math.max(0,Math.min(1,Number(settings.seVolume)||0));
-settings.track=trackById(settings.track).id;
+const clearedSave=()=>loadProgress(storage).best[stages.length-1]>=TARGET;
+settings.track=arcadeTracks(clearedSave()).find(t=>t.id===settings.track)?.id??TRACKS[0].id;
 const audio=new AudioDirector(settings);
 const selectionVoices=new Set();
 let updateMusicSelect, disposeCall, disposeTakeoverGain;
@@ -40,13 +46,15 @@ const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const soundButton=()=>`<button class="sound-button" data-action="sound" aria-label="${settings.muted?'サウンドをオン':'サウンドをオフ'}" aria-pressed="${!settings.muted}"><span aria-hidden="true">${settings.muted?'×':'♫'}</span><b>SOUND ${settings.muted?'OFF':'ON'}</b></button>`;
 const header=()=>`<header class="topbar"><div class="brand-line"><span class="brand-mark">N/</span><span>NDC STREET SESSION</span><em>THE CLASSIFICATION QUIZ GAME</em></div><div class="screen-utilities">${soundButton()}${fullscreenButton()}</div></header>`;
 const backdrop=()=>`<div class="world" aria-hidden="true" style="background-image:url('${ASSETS.background}')"></div><div class="slash slash-lime" aria-hidden="true"></div><div class="slash slash-orange" aria-hidden="true"></div>`;
+const unlockedMusic=()=>story.hasCleared()||clearedSave();
 function musicPicker(){
-  const records=TRACKS.map(track=>`
-    <button type="button" class="vinyl-choice" data-record-id="${track.id}" aria-pressed="${track.id===settings.track}" style="--label-color:${track.color}">
+  const tracks=unlockedMusic()?[...TRACKS,takeoverTrack,endingTrack]:TRACKS;
+  const records=tracks.map(track=>`
+    <button type="button" class="vinyl-choice" aria-label="${escape(track.title)}${track===takeoverTrack?'（試聴専用）':''}" data-record-id="${track.id}" aria-pressed="${track.id===settings.track}" style="--label-color:${track.color}">
       ${vinylDisc(track)}
-      <span class="vinyl-title">${escape(track.title)}</span>
+      <span class="vinyl-title">${escape(track.shortTitle??track.title)}</span>
     </button>`).join('');
-  return `<div class="record-picker" style="--record-count:${TRACKS.length}" role="group" aria-label="BGMの選曲">
+  return `<div class="record-picker" style="--record-count:${tracks.length}" role="group" aria-label="BGMの選曲">
     <div class="record-crate">${records}</div>
     <div class="record-strip"><strong>BGM</strong><span data-record-title aria-live="polite"></span>
       <button type="button" data-record-transport></button></div></div>`;
@@ -55,13 +63,14 @@ function refreshPreview(){
   updateMusicSelect?.(settings.track,settings.muted,Boolean(audio.previewing));
   const picker=root.querySelector('.record-picker');
   if(!picker)return;
+  const track=picker.dataset.flash?takeoverTrack:trackById(settings.track);
   const spinning=Boolean(audio.previewing);
   for(const record of picker.querySelectorAll('[data-record-id]')){
-    const selected=record.dataset.recordId===settings.track;
+    const selected=record.dataset.recordId===track.id;
     record.setAttribute('aria-pressed',String(selected));
     record.classList.toggle('is-spinning',selected&&spinning);
   }
-  const track=trackById(settings.track);
+  picker.querySelector('.record-strip strong').textContent=track===takeoverTrack?'試聴専用':'BGM';
   picker.style.setProperty('--active-label',track.color);
   picker.querySelector('[data-record-title]').textContent=track.title;
   const button=picker.querySelector('[data-record-transport]');
@@ -70,7 +79,13 @@ function refreshPreview(){
 }
 async function previewTrack(id){
   audio.event(id && id!==settings.track ? 'record_flip' : 'transport');
-  if(id&&id!==settings.track){
+  const picker=root.querySelector('.record-picker');
+  const flash=picker?.dataset.flash;
+  if(id==='takeover'&&picker){
+    audio.stopPreview();
+    picker.dataset.flash='true';
+  }else if(id&&(flash||id!==settings.track)){
+    if(picker)delete picker.dataset.flash;
     audio.stopPreview();
     settings.track=trackById(id).id;
     persistSettings();
@@ -79,7 +94,7 @@ async function previewTrack(id){
     refreshPreview();
     return;
   }
-  const playing=audio.playPreview();
+  const playing=audio.playPreview(picker?.dataset.flash?takeoverTrack.url:undefined);
   refreshPreview();
   await playing;
   refreshPreview();
@@ -105,10 +120,14 @@ function clearTakeoverGain(){
 function setScreen(name,keepStoryMusic=false){
   cancelAnimationFrame(frameId);
   frameId=undefined;
+  hud?.dispose?.();
   hud=undefined;
   clearTakeoverGain();
   cancelDrag?.();cancelDrag=undefined;
   story.dispose();
+  delete root.dataset.streak;
+  delete root.dataset.verdict;
+  delete root.dataset.comboHit;
   delete root.dataset.day;delete root.dataset.rank;
   if(audio.takeoverPhase||(audio.storySource&&!keepStoryMusic))audio.stop();
   const from=setupScreens.indexOf(screen),to=setupScreens.indexOf(name);
@@ -164,6 +183,7 @@ function title(){
   const normalReady=stage.querySelector('.cover-art-normal').decode().then(()=>true,()=>false);
   for(const character of characters)character.addEventListener('click',async ()=>{
     if(!await normalReady||!stage.isConnected)return;
+    audio.event('record_flip');
     const normal=stage.classList.toggle('show-normal-outfit');
     for(const button of characters)button.setAttribute('aria-pressed',String(normal));
   });
@@ -202,7 +222,7 @@ async function showPortrait(role,url){
 }
 function refreshDetectivePortrait(){
   if(screen!=='game'||!session)return;
-  const url=session.remainingMs<10000&&!root.classList.contains('on-takeover')?ASSETS.arcade.reactions.detective_hurry:detectivePose;
+  const url=session.state==='answering'&&session.remainingMs<10000&&!root.classList.contains('on-takeover')?ASSETS.arcade.reactions.detective_hurry:detectivePose;
   const image=root.querySelector('.performer .detective');
   if(image&&image.parentElement.dataset.pose!==url)showPortrait('detective',url);
 }
@@ -223,17 +243,28 @@ function selectGear(draft=loadout,cue='menu_open'){
   audio.event(cue);
   mountGearSelect(root,{
     loadout:draft,utilities:soundButton()+fullscreenButton(),
-    selectSound:()=>audio.event('gear_select'),
+    selectSound:(slot,item,button)=>{
+      audio.event(!item?'input_off':slot==='boost'?'boost_select':'gear_select');
+      pulse(item?12:6);pop(button,1.055);
+    },
     onNext:selectMusic,
   });
   selectionVoice('gear_select_intro');
 }
 
+function retrySession(){
+  setScreen('intro');
+  session=null;
+  audio.start();
+  disposeCall=mountRoundCall(root,{clock,track:trackById(settings.track),soundButton:soundButton(),
+    quick:true,onCue:name=>audio.event(name),onComplete:()=>start()});
+}
 function selectMusic(draft){
   const gearRecord=root.querySelector('.gear-vinyl')?.getBoundingClientRect();
   setScreen('music');
   audio.event('gear_lock');
   updateMusicSelect=mountMusicSelect(root,{
+    tracks:arcadeTracks(unlockedMusic()),
     utilities:soundButton()+fullscreenButton(),
     onSelect:previewTrack,
     onBack:()=>selectGear(draft,'menu_back'),
@@ -291,18 +322,18 @@ function arcadeStage(storyIndex){
 function storyDeck(index){
   return `<header class="session-deck story-deck"><div class="session-logo"><img src="${ASSETS.titleLogo}" alt="NDC STREET SESSION"></div>
     <div class="story-stage-label"><small>STAGE 0${index+1}　/　${stages[index].time}</small><b>${stages[index].name}</b></div>
-    <div class="story-counter"><span id="story-count"></span><div class="story-markers">${'<i></i>'.repeat(LENGTH)}</div></div></header>`;
+    <div class="story-counter"><span id="story-count"></span><strong class="story-seal" role="status"></strong><div class="story-markers">${'<i></i>'.repeat(LENGTH)}</div></div></header>`;
 }
 async function callStoryRound(index){
   const stage=stages[index];
   if(index===stages.length-1){
-    const dialogue=root.querySelector('.story-scene');
+    const dialogue=root.querySelector('.story-scene,.story-lineup,.story-report');
     const blackoutReady=audio.warmTakeover();
     warmTakeoverArt();
     if(blackoutReady&&!settings.muted&&settings.seVolume){
       await Promise.race([blackoutReady,new Promise(resolve=>setTimeout(resolve,1500))]);
     }
-    if(screen==='story-demo'&&dialogue?.isConnected)startTakeover(index);
+    if(dialogue?.isConnected)startTakeover(index);
     return;
   }
   setScreen('intro',true);
@@ -349,17 +380,17 @@ async function start(forcedType,level=1){
   warmTakeoverArt();
   for(const poses of Object.values(ASSETS.arcade.takeover))for(const url of Object.values(poses))preparePortrait(url);
   root.innerHTML=arcadeStage();
-  hud=mountSessionHud(root,session,refreshDetectivePortrait);
+  hud=mountSessionHud(root,session,refreshDetectivePortrait,records.bestScore);
   nextQuestion(forcedType);
 }
 function nextQuestion(forcedType){
   try{
     const q=inStoryGame()?generator.next():generator.generate(session.level,forcedType,session.takeoverLeft>0);if(!session.prepare(q))return;
-    selection=[];order=q.items?.map(e=>e.id)||[];connections={};activeLeft=null;activeRight=null;
+    selection=q.type==='number_build'?[null,null,null]:[];order=q.items?.map(e=>e.id)||[];connections={};activeLeft=null;activeRight=null;
     resizeObserver?.disconnect();
     delete root.dataset.verdict;
     root.removeAttribute('data-combo-hit');
-    root.querySelector('.hud-change')?.remove();
+    root.querySelectorAll('.hud-change').forEach(tag=>tag.remove());
     if(!inStoryGame())updateTakeoverMeter(root,session);
     else if(session.questionNumber>=LENGTH-1)audio.warmCues('correct','incorrect','timeout_call');
     renderQuestion();
@@ -386,14 +417,17 @@ function nextQuestion(forcedType){
   }catch(e){audio.stop();session.finish?.(performance.now());showError(e);}
 }
 function option(e,i,text,kind='choice',code=''){
-  return `<button class="choice" data-${kind}="${escape(e.id)}" ${kind==='choice'?'':'aria-pressed="false"'}><span class="choice-index">${String.fromCharCode(65+i)}</span>${code?`<b class="choice-code">${escape(code)}</b>`:''}<span>${escape(text)}</span><span class="choice-check" aria-hidden="true"></span></button>`;
+  return `<button class="choice${text.length>11?' long-label':''}" data-${kind}="${escape(e.id)}" ${kind==='choice'?'':'aria-pressed="false"'}><span class="choice-index">${String.fromCharCode(65+i)}</span>${code?`<b class="choice-code">${escape(code)}</b>`:''}<span>${escape(text)}</span><span class="choice-check" aria-hidden="true"></span></button>`;
 }
 function renderQuestion(){
   cancelDrag?.();cancelDrag=undefined;
   const q=session.question,t=RULESET.questionTypes[q.type];
   let featured='',body='',hint='',count='';
   if(q.type==='true_false'){
-    featured=`<div class="question-feature pair">${q.direction==='code_to_label'?`<b>${q.pairCode.code}</b><span>→</span><strong>${escape(q.pairLabel.label)}</strong>`:`<strong>${escape(q.pairLabel.label)}</strong><span>→</span><b>${q.pairCode.code}</b>`}</div>`;
+    const code=`<b>${q.pairCode.code}</b>`;
+    const label=`<strong>${escape(q.pairLabel.label).replaceAll('．','．<wbr>')}</strong>`;
+    const pair=q.direction==='code_to_label'?[code,label]:[label,code];
+    featured=`<div class="question-feature pair">${pair.join('<span>→</span>')}</div>`;
     body=`<div class="true-false"><button data-bool="true"><b>○</b><span>TRUE <small>正しい</small></span></button><button data-bool="false"><b>×</b><span>FALSE <small>ちがう</small></span></button></div>`;hint='○ または × をタップして回答';
   }else if(q.type==='single_choice'){
     featured=`<div class="question-feature ${q.direction==='code_to_label'?'number':'subject'}">${escape(q.direction==='code_to_label'?q.target.code:q.target.label)}</div>`;
@@ -420,21 +454,24 @@ function renderQuestion(){
   const panel=document.querySelector('#question');
   panel.dataset.form=q.type;
   panel.innerHTML=`<div class="question-sheet">
+    <div class="question-front">
     <div class="question-top"><b>Q.${pad(session.questionNumber)}</b><span>${t.name}</span><small>${t.ja}${debugRun?' / DEBUG':''}</small></div>
-    <div class="question-card">
       <div class="question-prompt"><h1>${q.prompt}</h1>${featured}</div>
+      <div id="feedback" class="feedback" aria-live="polite"></div>
+    </div>
+    <div class="question-card">
       <div class="answer-controls" aria-label="${hint}">${body}</div>
       <div class="answer-bottom">
         ${count?`<span class="selection-count">${count}</span>
           <button class="answer-button" data-action="answer" ${q.type!=='sorting'?'disabled':''}>回答する <b aria-hidden="true">→</b></button>`:`<span class="input-hint">${hint}</span>`}
       </div>
-      <div id="feedback" class="feedback" aria-live="polite"></div>
     </div></div>`;
+  if(inStoryGame()&&session.questionNumber===LENGTH)panel.querySelector('.question-top small').textContent='LAST QUESTION';
   if(q.type==='matching'){resizeObserver=new ResizeObserver(drawLines);resizeObserver.observe(document.querySelector('.matching-board'));requestAnimationFrame(drawLines);}
   const board=panel.querySelector('.sorting-list,.matching-board');
   if(board)cancelDrag=bindAnswerDrag(board,()=>session.state==='answering',moveItem,(left,right)=>{
     activeLeft=left;activeRight=right;connect();
-  });
+  },()=>{audio.event('snap');pulse(6)});
 }
 function updateInputs(){
   const q=session.question;
@@ -445,7 +482,7 @@ function updateInputs(){
     }
   }
   if(q.type==='number_build'){
-    const complete=selection.length===3;
+    const filled=selection.filter(Boolean).length,complete=filled===3;
     for(const button of root.querySelectorAll('[data-digit]')){
       const selected=selection.includes(button.dataset.digit);
       button.classList.toggle('selected',selected);
@@ -458,7 +495,7 @@ function updateInputs(){
       button.disabled=!card;
       button.setAttribute('aria-label',`${index+1}桁目、${card?`${card.digit}を取り消す`:'未選択'}`);
     }
-    root.querySelector('.selection-count').textContent=`${selection.length} / 3 DIGITS`;
+    root.querySelector('.selection-count').textContent=`${filled} / 3 DIGITS`;
     root.querySelector('[data-action="answer"]').disabled=!complete;
   }
   if(q.type==='matching'){
@@ -473,11 +510,38 @@ function updateInputs(){
 }
 function toggleSelection(id){
   const selected=selection.includes(id);
-  selection=selected?selection.filter(value=>value!==id):[...selection,id];
+  const digit=session.question.type==='number_build';
+  const slot=digit?(selected?selection.indexOf(id):selection.indexOf(null)):-1;
+  if(digit){
+    if(slot<0)return;
+    selection[slot]=selected?null:id;
+  }else selection=selected?selection.filter(value=>value!==id):[...selection,id];
   updateInputs();
+  if(digit){
+    const card=root.querySelector(`[data-digit="${id}"]`),target=root.querySelector(`[data-number-slot="${slot}"]`);
+    for(const animation of target.getAnimations())animation.cancel();
+    if(!selected)flyDigit(card,target);
+    else pop(card);
+  }
+  pop(root.querySelector('.selection-count'));
+  if(!selected&&!session.takeoverLeft)showDetectivePortrait(ASSETS.arcade.detective.thinking);
   audio.event(selected?'input_off':'input_on');
 }
-function connect(){const paired=Boolean(activeLeft&&activeRight),left=activeLeft;if(paired){for(const [l,r]of Object.entries(connections))if(l===activeLeft||r===activeRight)delete connections[l];connections[activeLeft]=activeRight;activeLeft=null;activeRight=null;}updateInputs();if(paired)root.querySelector(`.connection-lines path[data-left-id="${left}"]`)?.classList.add('just-linked');audio.event(paired?'link':activeLeft||activeRight?'input_on':'input_off');}
+function connect(){
+  const paired=Boolean(activeLeft&&activeRight),left=activeLeft;
+  if(paired){
+    for(const [l,r] of Object.entries(connections))if(l===left||r===activeRight)delete connections[l];
+    connections[left]=activeRight;activeLeft=activeRight=null;
+  }
+  updateInputs();
+  if(paired){
+    root.querySelector(`.connection-lines path[data-left-id="${left}"]`)?.classList.add('just-linked');
+    const complete=Object.keys(connections).length===4;
+    audio.event(complete?'linked_all':'link');
+    pulse(complete?[10,30,12]:9);
+    if(complete)pop(root.querySelector('.answer-button'));
+  }else audio.event(activeLeft||activeRight?'input_on':'input_off');
+}
 function drawLines(){
   const board=document.querySelector('.matching-board');if(!board)return;
   const svg=board.querySelector('svg');
@@ -489,12 +553,12 @@ function drawLines(){
     const a=left.getBoundingClientRect(),b=right.getBoundingClientRect();
     const {x:x1,y:y1}=new DOMPoint(a.right,a.top+a.height/2).matrixTransform(toBoard);
     const {x:x2,y:y2}=new DOMPoint(b.left,b.top+b.height/2).matrixTransform(toBoard);
-    return `<path data-left-id="${escape(l)}" pathLength="1" d="M${x1} ${y1} C${x1+30} ${y1},${x2-30} ${y2},${x2} ${y2}"/><circle cx="${x1}" cy="${y1}" r="4"/><circle cx="${x2}" cy="${y2}" r="4"/>`;
+    return `<path data-linked="${left.dataset.linked||''}" data-left-id="${escape(l)}" pathLength="1" d="M${x1} ${y1} C${x1+30} ${y1},${x2-30} ${y2},${x2} ${y2}"/><circle cx="${x1}" cy="${y1}" r="4"/><circle cx="${x2}" cy="${y2}" r="4"/>`;
   }).join('');
 }
 function moveItem(from,to){if(from===to||to<0||to>=order.length||session.state!=='answering')return;const [id]=order.splice(from,1);order.splice(to,0,id);audio.event('input_on');renderQuestion();document.querySelector(`[data-sort-id="${id}"]`).classList.add('moved-row');document.querySelector(`[data-sort-id="${id}"] button:not(:disabled)`)?.focus({preventScroll:true});}
 function solutionText(q){
-  if(q.type==='true_false')return `${q.pairCode.code} = ${catalog.byId.get(q.pairCode.id).label} ／ ${q.solution?'○ 正しい組み合わせ':'× ちがう組み合わせ'}`;
+  if(q.type==='true_false')return `${q.solution?'○ 一致':'× 不一致'} ／ ${q.pairCode.code} は「${catalog.byId.get(q.pairCode.id).label}」`;
   if(q.type==='single_choice'||q.type==='number_build')return `${q.target.code} ${q.target.label}`;
   if(q.type==='find_error')return `${q.target.label}の分類番号は ${q.target.code}（出題の番号 ${q.wrongCode.code}）`;
   if(q.type==='higher_lower')return [...q.options].sort((a,b)=>a.code.localeCompare(b.code)).map(e=>`${e.code} ${e.label}`).join(' ＜ ');
@@ -504,6 +568,7 @@ function solutionText(q){
 }
 function submit(answer,event){
   cancelDrag?.();cancelDrag=undefined;
+  const previousCombo=session.combo;
   const outcome=session.submit(answer,performance.now());
   if(!outcome){
     if(!inStoryGame()&&session.state==='finished'&&screen==='game')finish();
@@ -515,15 +580,21 @@ function submit(answer,event){
     updateTakeoverMeter(root,session);
     if(outcome.correct&&!outcome.bonus&&session.takeoverCharge===RULESET.takeover.charge-RULESET.takeover.audioLeadCorrect)audio.warmTakeover();
   }
-  if(outcome.takeoverStart){startTakeover();return;}
-  hud.update();document.querySelectorAll('.answer-controls button,.answer-button').forEach(b=>b.disabled=true);
+  pulse(outcome.takeoverStart?38:outcome.milestone?[14,35,15]:outcome.correct?10:0);
+  hud.update(outcome,debugRun);document.querySelectorAll('.answer-controls button,.answer-button').forEach(b=>b.disabled=true);
   const q=session.question,box=document.querySelector('#feedback');box.className='feedback visible '+(outcome.correct?'is-correct':'is-incorrect');
   root.dataset.verdict=outcome.correct?'correct':'incorrect';
   root.toggleAttribute('data-combo-hit',Boolean(outcome.milestone));
   if(!inStoryGame()){
+    if(previousCombo>=10&&!session.combo){
+      const broken=document.createElement('span');
+      broken.className='hud-change streak-break';broken.textContent='×'+previousCombo+' BREAK';
+      root.querySelector('.combo-panel').append(broken);
+    }
     const change=document.createElement('span');
     change.className='hud-change';change.setAttribute('aria-hidden','true');
     change.textContent=outcome.correct?'+'+fmt(outcome.gain):'−'+(outcome.penalty/1000).toFixed(1)+' s';
+    change.style.setProperty('--length',change.textContent.length);
     root.querySelector(outcome.correct?'.score-panel':'.time-panel').append(change);
   }
   for(const button of root.querySelectorAll('[data-bool],[data-choice],[data-multi],[data-pair]')){
@@ -531,6 +602,10 @@ function submit(answer,event){
     const right=Array.isArray(q.solution)?q.solution.includes(value):q.solution===value;
     const picked=Array.isArray(answer)?answer.includes(value):answer===value;
     if(right||picked)button.dataset.mark=right?'right':'miss';
+    if(picked)button.dataset.picked='';
+    if(q.type==='find_error'&&right)button.querySelector('.choice-code').textContent=q.target.code;
+    if(q.type==='higher_lower')button.querySelector('.choice-index').textContent=catalog.byId.get(value).code;
+    if(q.type==='multiple_choice'&&right&&!picked)button.dataset.omitted='';
   }
   if(q.type==='number_build'){
     for(const button of root.querySelectorAll('[data-number-slot]')){
@@ -540,8 +615,10 @@ function submit(answer,event){
   if(q.type==='sorting'){
     root.querySelectorAll('[data-sort-id]').forEach((row,index)=>{
       const right=row.dataset.sortId===q.solution[index];
+      row.classList.remove('moved-row');
       row.dataset.ordered=right?'right':'miss';
       row.querySelector('.drag-grip').textContent=right?'✓':'×';
+      row.querySelector('.sort-controls').dataset.code=catalog.byId.get(row.dataset.sortId).code;
     });
   }
   if(q.type==='matching'){
@@ -550,6 +627,13 @@ function submit(answer,event){
       button.dataset.linked=right?'right':'miss';
       button.querySelector('.connection-marker').textContent=right?'✓':'×';
     }
+    for(const button of root.querySelectorAll('[data-right]')){
+      const id=button.dataset.right;
+      button.dataset.linked=answer?.[id]===id?'right':'miss';
+      button.querySelector('.connection-marker').textContent=button.dataset.linked==='right'?'✓':'×';
+    }
+    connections={...q.solution};
+    drawLines();
   }
   let gearFeedback='';
   if(outcome.gearScore)gearFeedback='GEAR +'+fmt(outcome.gearScore)+' PTS';
@@ -559,7 +643,32 @@ function submit(answer,event){
     const cap=document.querySelector('[data-worn="boost"]');
     if(cap){cap.classList.add('spent');cap.title='コンボガード使用済み';cap.alt=cap.title;}
   }
-  box.innerHTML=`<div class="feedback-heading"><b>${outcome.correct?'✓ CORRECT':'× INCORRECT'}</b><strong>${inStoryGame()?session.correctCount+' / '+LENGTH+' 正解':outcome.correct?'+'+fmt(outcome.gain)+' PTS':'−'+(outcome.penalty/1000).toFixed(1)+' SEC'}</strong></div>${gearFeedback?`<span class="gear-effect">${gearFeedback}</span>`:''}<p>${escape(solutionText(q))}</p>${outcome.milestone?`<div class="milestone">${outcome.milestone} / ${session.combo} COMBO</div>`:''}${outcome.levelUp?`<span class="level-up">LEVEL UP! → ${pad(session.level)}</span>`:''}`;
+  const summary={
+    sorting:()=>q.solution.map(id=>catalog.byId.get(id).code).join(' → '),
+    matching:()=>outcome.correct?'4 / 4 CONNECTED':'正しい組み合わせを表示中',
+    multiple_choice:()=>q.solution.map(id=>catalog.byId.get(id).code).join(' ／ '),
+    find_pair:()=>q.solution.map(id=>catalog.byId.get(id).code).join(' ＋ '),
+    higher_lower:()=>q.options.map(e=>e.code).sort().join(' ＜ '),
+    find_error:()=>q.wrongCode.code+' → '+q.target.code+' '+q.target.label,
+  };
+  const text=summary[q.type]?.()??solutionText(q);
+  const points=isStory?session.correctCount+' / '+LENGTH+' 正解':outcome.correct?'+'+fmt(outcome.gain)+' PTS':'−'+(outcome.penalty/1000).toFixed(1)+' SEC';
+  box.innerHTML=`<div class="feedback-heading"><b>${outcome.correct?'✓ CORRECT':'× INCORRECT'}</b><strong>${points}</strong></div><p>${escape(text)}</p>`;
+  box.setAttribute('aria-label',solutionText(q));
+  const achieved=isStory&&outcome.correct&&session.correctCount===TARGET;
+  const badges=[
+    achieved?'<span class="milestone">CLEAR TARGET ✓</span>':'',
+    outcome.milestone?`<span class="milestone">${outcome.milestone} / ${session.combo} COMBO</span>`:'',
+    outcome.levelUp?`<span class="level-up">LEVEL UP! → ${pad(session.level)}</span>`:'',
+    gearFeedback?`<span class="gear-effect">${gearFeedback}</span>`:'',
+  ].join('');
+  if(badges)root.querySelector('.answer-bottom').insertAdjacentHTML('beforeend',`<div class="award-strip">${badges}</div>`);
+  if(outcome.takeoverStart){
+    root.classList.add('charged');
+    audio.event('gear_lock');
+    cancelTransition=clock.after(()=>{root.classList.remove('charged');startTakeover();},RULESET.takeover.chargeMs);
+    return;
+  }
   document.querySelector('#navigator').textContent=outcome.correct?'いい調子。そのままグルーヴをつないで！':'正しい組み合わせを覚えて、次へいきましょう。';
   if(outcome.bonus&&outcome.correct){
     showDetectivePortrait(ASSETS.arcade.takeover.detective.happy);
@@ -575,15 +684,18 @@ function submit(answer,event){
   }
   let finalVoiceSeconds;
   if(storyResult){
-    finalVoiceSeconds=audio.event(cue,{combo:session.combo,finalStoryAnswer:true,effects:false});
+    finalVoiceSeconds=audio.event(cue,{combo:session.combo,finalStoryAnswer:true,takeover:outcome.bonus,effects:outcome.bonus});
   }else if(outcome.bonus){
     audio.event(cue,{combo:session.combo,voice:false,takeover:true});
     if(outcome.correct&&audio.manifest.voices['takeover_combo_'+outcome.takeoverCombo])audio.event('takeover_combo',{combo:outcome.takeoverCombo});
   }
   else audio.event(cue,{combo:session.combo,levelUp:outcome.levelUp,effects:false});
-  const feedbackMs=storyResult
-    ?Math.max(RULESET.feedbackMs,(finalVoiceSeconds??0)*1000+100)
-    :outcome.bonus?RULESET.takeover.feedbackMs:RULESET.feedbackMs;
+  // TAKEOVER already owns the accent lane. A tap here would stop its verdict clip.
+  if(!outcome.bonus)audio.event('verdict_tap',{combo:session.combo,miss:!outcome.correct});
+  const storyDelay=achieved?1200:outcome.correct?850:1150;
+  const feedbackMs=isStory
+    ?Math.max(storyDelay,(finalVoiceSeconds??0)*1000+100)
+    :feedbackDuration(outcome);
   const token=run;
   cancelTransition=clock.after(()=>{
     if(token!==run||screen!=='game')return;
@@ -596,6 +708,13 @@ function submit(answer,event){
     if(outcome.takeoverEnd){
       root.classList.remove('on-takeover');
       audio.endTakeover(outcome.takeoverPerfect);
+      const banner=document.createElement('div');
+      banner.className='take-summary';
+      banner.setAttribute('role','status');
+      banner.innerHTML=`<b>${outcome.takeoverPerfect?'PERFECT TAKEOVER':'TAKEOVER COMPLETE'}</b><span>${session.takeoverCorrect} / ${RULESET.takeover.questions} CORRECT　+${fmt(session.takeoverGain)} PTS</span>`;
+      root.append(banner);
+      cancelTransition=clock.after(()=>{banner.remove();nextQuestion();},RULESET.takeover.summaryMs);
+      return;
     }
     nextQuestion();
   },feedbackMs);
@@ -630,7 +749,7 @@ function startTakeover(storyIndex){
       question.inert=false;
       nextQuestion();
     },RULESET.takeover.cutinMs);
-  },debugRun&&!fromDialogue?debugFreezeMs:RULESET.takeover.freezeMs);
+  },fromDialogue?RULESET.takeover.freezeMs:debugRun?debugFreezeMs:RULESET.takeover.freezeMs-RULESET.takeover.chargeMs);
 }
 function finish(){
   if(screen!=='game')return;
@@ -638,9 +757,10 @@ function finish(){
   cancelDrag?.();cancelDrag=undefined;
   cancelTransition?.();
   lastResult=session.result();
+  const previous=readRecords(storage).history[0]?.score;
   const saved=debugRun?{records:readRecords(storage),newRecord:false,saved:false,debug:true}:saveResult(lastResult,storage);
   records=saved.records;
-  finishCall('TIME’S UP!',()=>showResult(saved));
+  finishCall('TIME’S UP!',()=>showResult({...saved,previous}));
 }
 function finishCall(label,onComplete,{keepMusic=false}={}){
   clearTakeoverGain();
@@ -663,7 +783,7 @@ function finishCall(label,onComplete,{keepMusic=false}={}){
     }else cancelTransition=clock.after(onComplete,2100);
   },0);
 }
-function showResult({newRecord,saved,debug=false}){
+function showResult({newRecord,saved,previous,debug=false}){
   audio.stop();setScreen('result');audio.event(newRecord?'new_record':'session_end');if(newRecord){window.dispatchEvent(new CustomEvent('ndc:new_record',{detail:lastResult}));}
   const track=trackById(settings.track),score=fmt(lastResult.score);
   const stats=[
@@ -684,7 +804,7 @@ function showResult({newRecord,saved,debug=false}){
         <div class="result-sleeve">
           <img class="result-cover-art" src="${ASSETS.keyvisual}" alt="探偵さんと司書さん">
           <h1 id="session-over" tabindex="-1"><span>SESSION</span><em>OVER.</em></h1>
-          <div class="sleeve-track">${arcadeIcon('record')}<strong>${escape(track.title)}</strong><span>${track.bpm} BPM</span></div>
+          <div class="sleeve-track" data-track="${track.id}">${arcadeIcon('record')}<strong>${escape(track.title)}</strong><span>${track.bpm} BPM</span></div>
         </div>
       </div>
     </section>
@@ -692,10 +812,11 @@ function showResult({newRecord,saved,debug=false}){
       <div class="score-heading"><h2>TOTAL SCORE</h2>
         ${newRecord?'<span class="record-stamp"><i aria-hidden="true">✦</i> NEW RECORD</span>':''}</div>
       <div class="score-figure" style="--characters:${score.length}"><strong>${score}</strong><span>PTS</span></div>
-      <div class="best-line"><span>自己ベスト</span><b>${fmt(records.bestScore)}</b><small>PTS</small></div>
+      <div class="best-line"><span>自己ベスト</span><b>${fmt(records.bestScore)}</b><small>PTS</small>${previous===undefined||debug?'':`<span class="score-delta">前回比 ${lastResult.score>=previous?'+':'−'}${fmt(Math.abs(lastResult.score-previous))}</span>`}</div>
       <dl class="session-stats">${stats.map(([label,ja,value])=>`<div><dt lang="en" aria-label="${ja}">${label}</dt><dd style="--characters:${value.length}">${value}</dd></div>`).join('')}</dl>
       <p class="result-reaction">${newRecord?'自己ベスト更新！ 素敵なセッションでした。':''}</p>
-      <button class="result-retry" data-action="start"><strong>RETRY SESSION</strong><span aria-hidden="true">↗</span></button>
+      <button class="result-retry" data-action="retry"><strong>RETRY SESSION</strong><span aria-hidden="true">↗</span></button>
+      <button class="change-setup" data-action="start">CHANGE SETUP</button>
       <div class="result-links"><button data-action="title"><i aria-hidden="true">←</i> TITLE</button>
         ${debug?'':`<a href="${escape(xResultUrl(lastResult))}" target="_blank" rel="noopener noreferrer">Xでシェア <i aria-hidden="true">↗</i></a>`}
         <button data-action="share" ${debug?'disabled':''}>SHARE RESULT <i aria-hidden="true">↗</i></button></div>
@@ -703,6 +824,7 @@ function showResult({newRecord,saved,debug=false}){
       <div id="share-status" role="status"></div>
     </section>
   </main>`;
+  countResult(root,lastResult.score);
   root.querySelector('#session-over').focus({preventScroll:true});
 }
 const duration=ms=>`${Math.floor(ms/60000)}:${pad(Math.floor(ms/1000)%60)}`;
@@ -712,7 +834,7 @@ function showRecords(){
     const {bestScore}=readRecords(storage,version);
     return bestScore?`<p class="save-note previous-best">旧ルール（${version}）自己ベスト ${fmt(bestScore)} PTS</p>`:'';
   }).join('');
-  root.innerHTML=`<header class="result-mast"><div class="result-logo header-wordmark"><img src="${ASSETS.titleLogo}" alt="NDC STREET SESSION"></div><span class="result-mode">ARCADE / RECORDS</span><div class="screen-utilities">${soundButton()}${fullscreenButton()}</div></header><main class="records-card"><section class="record-cover"><h1>SESSION <em>RECORDS.</em></h1><div class="record-bests"><div><span>HI-SCORE</span><b>${fmt(records.bestScore)}</b></div><div><span>MOST CORRECT</span><b>${records.bestCorrect}</b></div><div><span>MAX COMBO</span><b>${records.bestCombo}</b></div></div></section><section class="record-log"><h2>RECENT SESSIONS <small>直近20件</small></h2><div class="record-history">${records.history.length?records.history.map(r=>`<div class="record-row"><time>${new Date(r.finishedAt).toLocaleDateString('ja-JP')}</time><strong>${fmt(r.score)} <small>PTS</small></strong><span>${r.correctCount} CORRECT</span><span>${r.maxCombo} COMBO</span><span>LV ${pad(r.reachedLevel)} / ${duration(r.playTimeMs)}</span></div>`).join(''):'<p class="empty-records">まだ記録はありません。<br>最初のセッションを刻もう。</p>'}</div><div class="result-actions"><button data-action="title">TITLE</button><button data-action="start" class="orange">PLAY ARCADE ↗</button></div><p class="save-note">記録はこのブラウザに保存されます / RULESET ${RULESET.version}</p>${previousBestNote}</section></main>`;
+  root.innerHTML=`<header class="result-mast"><div class="result-logo header-wordmark"><img src="${ASSETS.titleLogo}" alt="NDC STREET SESSION"></div><span class="result-mode">ARCADE / RECORDS</span><div class="screen-utilities">${soundButton()}${fullscreenButton()}</div></header><main class="records-card"><section class="record-cover"><h1>SESSION <em>RECORDS.</em></h1><div class="record-bests"><div><span>HI-SCORE</span><b>${fmt(records.bestScore)}</b></div><div><span>MOST CORRECT</span><b>${records.bestCorrect}</b></div><div><span>MAX COMBO</span><b>${records.bestCombo}</b></div></div></section><section class="record-log"><h2>RECENT SESSIONS</h2><div class="record-history">${records.history.length?records.history.map(r=>`<div class="record-row"><time>${new Date(r.finishedAt).toLocaleDateString('ja-JP')}</time><strong>${fmt(r.score)} <small>PTS</small></strong><span>${r.correctCount} CORRECT</span><span>${r.maxCombo} COMBO</span><span>LV ${pad(r.reachedLevel)} / ${duration(r.playTimeMs)}</span></div>`).join(''):'<p class="empty-records">まだ記録はありません。<br>最初のセッションを刻もう。</p>'}</div><div class="result-actions"><button data-action="title">TITLE</button><button data-action="start" class="orange">PLAY ARCADE ↗</button></div><p class="save-note">記録はこのブラウザに保存されます / RULESET ${RULESET.version}</p>${previousBestNote}</section></main>`;
 }
 function dialog(kind){
   audio.event('menu_open');
@@ -725,7 +847,7 @@ function dialog(kind){
         <li><b>クイズの答え方</b><span>○×や四択は、答えを押すとすぐに確定します。複数選択や並べ替えなどは、画面の案内に沿って答えを作り、「回答する」を押してください。</span></li>
       </ol>
       <p class="dialog-note">問題は日本十進分類法（NDC）新訂9版に基づいています。</p>`,
-    options:`<h2>OPTIONS</h2>${musicPicker()}<div class="sound-settings"><label class="setting-row">サウンド <input type="checkbox" id="option-sound" ${!settings.muted?'checked':''}></label><label class="setting-row">BGM音量 <input type="range" id="option-bgm" min="0" max="1" step="0.05" value="${settings.bgmVolume}"></label><label class="setting-row">効果音 <input type="range" id="option-se" min="0" max="1" step="0.05" value="${settings.seVolume}"></label><label class="setting-row">モーションを減らす <input type="checkbox" id="option-motion" ${settings.reducedMotion?'checked':''}></label></div>`,
+    options:`<h2>OPTIONS</h2>${musicPicker()}<div class="sound-settings"><label class="setting-row">サウンド <input type="checkbox" id="option-sound" ${!settings.muted?'checked':''}></label><label class="setting-row">BGM音量 <input type="range" id="option-bgm" min="0" max="1" step="0.05" value="${settings.bgmVolume}"></label><label class="setting-row">効果音 <input type="range" id="option-se" min="0" max="1" step="0.05" value="${settings.seVolume}"></label><label class="setting-row">モーションを減らす <input type="checkbox" id="option-motion" ${settings.reducedMotion?'checked':''}></label>${navigator.vibrate?`<label class="setting-row">操作時の振動<input type="checkbox" id="option-haptics" ${settings.haptics?'checked':''}></label>`:''}</div>`,
     credits:`<div class="eyebrow">THE PEOPLE BEHIND THE SESSION</div><h2>DATA & CREDITS</h2><h3>NDC 新訂9版 / 日本図書館協会</h3><p>日本図書館協会がCC BYで公開したNDC-LDデータを利用しています。<a href="${metadata.source}" target="_blank" rel="noopener">NDCデータ配布元・利用条件</a></p><p>スコアや進行状況はブラウザ内に保存します。ページへのアクセスの計測にはGoogle Analyticsを使用しています。</p>`,
   };
   const d=document.createElement('dialog');d.className='info-dialog '+kind+'-dialog';d.innerHTML=`<button class="dialog-close" aria-label="閉じる">×</button>${content[kind]}<button class="dialog-done">BACK TO SESSION</button>`;root.append(d);d.showModal();
@@ -733,7 +855,7 @@ function dialog(kind){
   d.querySelectorAll('.dialog-close,.dialog-done').forEach(b=>b.onclick=()=>d.close());d.addEventListener('close',()=>{if(kind==='options')audio.setSettingsOpen(false);audio.event('menu_back');d.remove();});
   d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close();}});
   d.addEventListener('change',e=>{if(e.target.matches('#option-se,#option-sound'))audio.event('correct',{combo:1,voice:false});});
-  d.addEventListener('input',e=>{if(kind!=='options'||!e.target.matches('input'))return;settings={...settings,muted:!d.querySelector('#option-sound').checked,bgmVolume:+d.querySelector('#option-bgm').value,seVolume:+d.querySelector('#option-se').value,reducedMotion:d.querySelector('#option-motion').checked};persistSettings();});
+  d.addEventListener('input',e=>{if(kind!=='options'||!e.target.matches('input'))return;settings={...settings,haptics:Boolean(d.querySelector('#option-haptics')?.checked),muted:!d.querySelector('#option-sound').checked,bgmVolume:+d.querySelector('#option-bgm').value,seVolume:+d.querySelector('#option-se').value,reducedMotion:d.querySelector('#option-motion').checked};persistSettings();if(e.target.id==='option-haptics')pulse(12);});
 }
 function persistSettings(){try{storage.setItem('ndc:settings',JSON.stringify(settings));}catch{}audio.update(settings);document.documentElement.dataset.motion=settings.reducedMotion?'reduced':'full';const b=document.querySelector('.sound-button');if(b)b.outerHTML=soundButton();refreshPreview();}
 function resultShareText(result){
@@ -769,12 +891,23 @@ root.addEventListener('click',e=>{
     return;
   }
   if(b.disabled)return;
-  if(b.dataset.story){story.act(b.dataset.story);return;}
+  if(b.dataset.story){
+    if(b.dataset.story==='home'&&inStoryGame()&&!debugRun){
+      if(session.state!=='answering')return;
+      const d=document.createElement('dialog');
+      d.className='info-dialog leave-dialog';
+      d.innerHTML='<h2>LEAVE STAGE?</h2><p>このステージの途中経過は保存されません。</p><form method="dialog"><button value="stay" autofocus>続ける</button><button value="leave">タイトルへ</button></form>';
+      d.addEventListener('close',()=>{d.remove();if(d.returnValue==='leave'&&inStoryGame())title();},{once:true});
+      root.append(d);d.showModal();
+    }else story.act(b.dataset.story);
+    return;
+  }
   const action=b.dataset.action;
   if(action){
     if(action==='reload'){location.reload();return;}
     if(action==='fullscreen'){audio.event('transport');toggleFullscreen();return;}
     if(action==='sound'){settings.muted=!settings.muted;persistSettings();audio.event('transport');return;}
+    if(action==='retry'){retrySession();return;}
     if(action==='start'){selectGear();return;}if(action==='title'){title();audio.event('menu_back');return;}if(action==='records'){showRecords();audio.event('menu_open');return;}
     if(['rules','options','credits'].includes(action)){dialog(action);return;}if(action==='share'){audio.event('transport');share();return;}
     if(action==='answer'&&session?.state==='answering'){const t=session.question.type;submit(t==='sorting'?order:t==='matching'?connections:selection,e);return;}
@@ -784,7 +917,7 @@ root.addEventListener('click',e=>{
   if(b.dataset.choice){submit(b.dataset.choice,e);return;}
   if(b.dataset.multi||b.dataset.pair||b.dataset.digit){
     toggleSelection(b.dataset.multi??b.dataset.pair??b.dataset.digit);
-    if(b.dataset.pair&&selection.length===2)submit(selection,e);
+    if(b.dataset.pair&&selection.length===2){joinPair(root);submit(selection,e);}
     return;
   }
   if('numberSlot'in b.dataset){
@@ -792,8 +925,8 @@ root.addEventListener('click',e=>{
     toggleSelection(id);root.querySelector(`[data-digit="${id}"]`).focus({preventScroll:true});return;
   }
   if(b.dataset.move){const [i,d]=b.dataset.move.split(',').map(Number);moveItem(i,i+d);return;}
-  if(b.dataset.left){const id=b.dataset.left;if(connections[id])delete connections[id];activeLeft=activeLeft===id?null:id;connect();return;}
-  if(b.dataset.right){const id=b.dataset.right;for(const [l,r]of Object.entries(connections))if(r===id)delete connections[l];activeRight=activeRight===id?null:id;connect();}
+  if(b.dataset.left){const id=b.dataset.left;activeLeft=activeLeft===id?null:id;connect();return;}
+  if(b.dataset.right){const id=b.dataset.right;activeRight=activeRight===id?null:id;connect();}
 });
 async function startDebugPreset(id){
   try{
@@ -832,9 +965,9 @@ function toggleDebugPanel(){
     onClose:()=>{debugPanel=null;if(screen==='game'&&session?.state==='answering')session.anchor=performance.now();scheduleFrame();},
   });
 }
-if(debug)document.addEventListener('keydown',event=>{if(!portraitTouch.matches&&(!inStoryGame()||debugRun)&&debug.isDebugShortcut(event)){event.preventDefault();toggleDebugPanel();}});
+if(debug)document.addEventListener('keydown',event=>{if((!inStoryGame()||debugRun)&&debug.isDebugShortcut(event)){event.preventDefault();toggleDebugPanel();}});
 function syncPresentation(){
-  const paused=document.hidden||portraitTouch.matches;
+  const paused=document.hidden;
   clock.pause(paused);
   audio.setSuspended(paused);
   root.toggleAttribute('data-paused',paused);
@@ -846,30 +979,25 @@ function tickArcade(){
   session.tick(performance.now());hud.updateTime();
   if(session.state==='finished')finish();
 }
-portraitTouch.addEventListener('change',()=>{
-  if(portraitTouch.matches)tickArcade();
-  else if(screen==='game'&&!inStoryGame()&&session?.state==='answering')session.anchor=performance.now();
-  syncPresentation();
-});
 window.addEventListener('resize',()=>{cancelDrag?.();drawLines();});
 window.addEventListener('blur',()=>cancelDrag?.());
 document.addEventListener('visibilitychange',()=>{
   syncPresentation();
-  if(!portraitTouch.matches)tickArcade();
+  tickArcade();
 });
 syncPresentation();
 root.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.style.visibility='hidden';},true);
 function scheduleFrame(){
-  if(frameId!==undefined||document.hidden||portraitTouch.matches||debugPanel||
+  if(frameId!==undefined||document.hidden||debugPanel||
       screen!=='game'||inStoryGame()||session?.state!=='answering')return;
   frameId=requestAnimationFrame(()=>{
     frameId=undefined;
-    if(!document.hidden&&!portraitTouch.matches)tickArcade();
+    if(!document.hidden)tickArcade();
     scheduleFrame();
   });
 }
 try{
-  const response=await fetch(new URL('../data/ndc9.json?v=32aa50d586f5da9f',import.meta.url));if(!response.ok)throw new Error('NDCデータの読み込みに失敗しました');
+  const response=await fetch(new URL('../data/ndc9.json?v=0e12fb050401a4f0',import.meta.url));if(!response.ok)throw new Error('NDCデータの読み込みに失敗しました');
   const data=await response.json();metadata=data.metadata;catalog=createCatalog(data.entries);title();
   // QA controls are only available on localhost with an explicit query; never on Pages.
   if(debug&&new URLSearchParams(location.search).has('qa'))window.__NDC_QA={get session(){return session;},get question(){return session?.question;},start:(type,level)=>start(type,level),expire:()=>{session.anchor=performance.now()-session.remainingMs;},setRemaining:ms=>{session.remainingMs=ms;session.anchor=performance.now();},seed:n=>{generator.rng=seededRandom(n);},refreshHud:()=>hud.update(),get connections(){return {...connections};}};

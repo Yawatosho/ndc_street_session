@@ -106,6 +106,8 @@
 .question-feature.subject { width: fit-content; background: linear-gradient(transparent 74%,var(--lime) 74%,var(--lime) 93%,transparent 93%) }
 .question-area[data-form=sorting] .selection-count { font: 700 16px var(--body) }
 .question-feature.pair { align-items: center }
+.question-feature.pair > :is(b,span) { flex: none; white-space: nowrap }
+.question-feature.pair > strong { min-width: 0; word-break: keep-all }
 .question-feature.pair span { font-size: .6em; color: #756f67; align-self: center }
 .answer-controls { overflow: auto; overscroll-behavior: contain; min-height: 0; padding: 4px 5px 6px; margin: -4px -5px -6px; scrollbar-width: thin; scrollbar-color: #9d978b var(--paper) }
 .screen-game button:focus-visible { outline: 3px solid #0863bb; outline-offset: -4px }

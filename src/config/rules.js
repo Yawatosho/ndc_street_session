@@ -2,8 +2,8 @@ export const RULESET = Object.freeze({
   version: '0.4.2-ndc9', initialTimeMs: 30000, maxTimeMs: 45000, wrongPenaltyMs: 2000,
   baseScoreCoefficient: 100, baseScoreExponent: 2, comboCoefficient: 10, correctPerLevel: 5,
   comboMilestones: {5:'GOOD GROOVE',10:'ON FIRE',20:'FEVER',30:'OVERDRIVE',50:'LEGENDARY'},
-  takeover: Object.freeze({charge:20, audioLeadCorrect:5, questions:10, multiplier:2, feedbackMs:350, freezeMs:900, cutinMs:2050, types:['true_false','single_choice','higher_lower']}),
-  feedbackMs: 800, maxConsecutiveSameType: 2, recentEntryWindow: 5, generationAttemptLimit: 20, historyLimit: 20,
+  takeover: Object.freeze({charge:20, audioLeadCorrect:5, questions:10, multiplier:2, feedbackMs:350, missMs:500, summaryMs:1050, chargeMs:220, freezeMs:900, cutinMs:2050, types:['true_false','single_choice','higher_lower']}),
+  feedbackMs: 600, maxConsecutiveSameType: 2, recentEntryWindow: 5, generationAttemptLimit: 20, historyLimit: 20,
   questionTypes: {
     true_false: {weight:20,timeAddMs:2000,name:'TRUE OR FALSE',ja:'○×'},
     single_choice: {weight:25,timeAddMs:5000,name:'SINGLE CHOICE',ja:'四択'},
@@ -53,4 +53,12 @@ export function scoreForCorrect(level,combo,boost={},multiplier=1){
     gain:(baseScore+comboBonus+gearBonus)*multiplier,
     gearScore:gearBonus*multiplier,
   };
+}
+
+
+export function feedbackDuration(outcome){
+  if(outcome.bonus)return outcome.correct?RULESET.takeover.feedbackMs:RULESET.takeover.missMs;
+  if(!outcome.correct)return 1000;
+  if(outcome.levelUp)return 950;
+  return outcome.milestone?850:RULESET.feedbackMs;
 }

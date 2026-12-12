@@ -1,12 +1,12 @@
-import {ASSETS} from '../config/assets.js?v=32aa50d586f5da9f';
-import {TRACKS} from '../config/music.js?v=32aa50d586f5da9f';
+import {ASSETS} from '../config/assets.js?v=0e12fb050401a4f0';
+
 
 export function vinylDisc(track){
   return `<span class="vinyl-disc" aria-hidden="true"><span class="vinyl-label"><img src="${track.artwork}" alt="" draggable="false"></span></span>`;
 }
 
-export function mountMusicSelect(root,{utilities,onSelect,onBack,onLaunch}){
-  const discs=TRACKS.map(track=>`<div class="music-disc" style="--label-color:${track.color}">${vinylDisc(track)}</div>`).join('');
+export function mountMusicSelect(root,{tracks,utilities,onSelect,onBack,onLaunch}){
+  const discs=tracks.map(track=>`<div class="music-disc" style="--label-color:${track.color}">${vinylDisc(track)}</div>`).join('');
   root.innerHTML=`<div class="music-room">
     <header class="gear-header music-header">
       <div class="gear-heading"><small>ARCADE</small><h1 id="music-heading" tabindex="-1">MUSIC SELECT</h1></div>
@@ -42,9 +42,9 @@ export function mountMusicSelect(root,{utilities,onSelect,onBack,onLaunch}){
   const genre=room.querySelector('.music-genre');
   const bpm=room.querySelector('.music-bpm');
   const preview=room.querySelector('[data-music-preview]');
-  const count=TRACKS.length;
+  const count=tracks.length;
   let index=-1;
-  const step=direction=>onSelect(TRACKS[(index+direction+count)%count].id);
+  const step=direction=>onSelect(tracks[(index+direction+count)%count].id);
   for(const arrow of carousel.querySelectorAll('[data-music-step]')){
     arrow.addEventListener('click',()=>step(Number(arrow.dataset.musicStep)));
   }
@@ -63,22 +63,34 @@ export function mountMusicSelect(root,{utilities,onSelect,onBack,onLaunch}){
     swipe={id:event.pointerId,x:event.clientX,y:event.clientY};
     carousel.setPointerCapture(event.pointerId);
   });
+  function release(){
+    swipe=undefined;
+    carousel.classList.remove('scrubbing');
+    carousel.style.removeProperty('--drag');
+  }
+  carousel.addEventListener('pointermove',event=>{
+    if(swipe?.id!==event.pointerId)return;
+    const dx=event.clientX-swipe.x;
+    const w=carousel.getBoundingClientRect().width;
+    carousel.classList.add('scrubbing');
+    carousel.style.setProperty('--drag',Math.max(-.35,Math.min(.35,dx/w))*carousel.clientWidth+'px');
+  });
   carousel.addEventListener('pointerup',event=>{
     if(swipe?.id!==event.pointerId)return;
     const dx=event.clientX-swipe.x;
     const dy=event.clientY-swipe.y;
-    swipe=undefined;
+    release();
     if(Math.abs(dx)>=28&&Math.abs(dx)>Math.abs(dy))step(dx<0?1:-1);
   });
   carousel.addEventListener('lostpointercapture',event=>{
-    if(swipe?.id===event.pointerId)swipe=undefined;
+    if(swipe?.id===event.pointerId)release();
   });
   return (id,muted,spinning)=>{
     const initial=index===-1;
-    const nextIndex=TRACKS.findIndex(track=>track.id===id);
+    const nextIndex=tracks.findIndex(track=>track.id===id);
     if(nextIndex!==index){
       index=nextIndex;
-      const track=TRACKS[index];
+      const track=tracks[index];
       const half=Math.floor(count/2);
       records.forEach((record,i)=>{
         record.dataset.position=(i-index+count+half)%count-half;
@@ -86,6 +98,7 @@ export function mountMusicSelect(root,{utilities,onSelect,onBack,onLaunch}){
       room.style.setProperty('--track-color',track.color);
       position.textContent=`${String(index+1).padStart(2,'0')} / ${String(count).padStart(2,'0')}`;
       title.textContent=track.title;
+      room.dataset.track=track.id;
       genre.textContent=track.genre;
       bpm.textContent=`${track.bpm} BPM`;
     }
